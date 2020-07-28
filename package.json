@@ -1,0 +1,210 @@
+{
+	"name": "vt-bdd",
+	"displayName": "VT-BDD",
+	"description": "BDD Helper",
+	"publisher": "vtenentes",
+	"version": "0.0.1",
+	"engines": {
+		"vscode": "^1.46.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"activationEvents": [
+		"onLanguage:python",
+		"onLanguage:feature"
+	],
+	"main": "./out/extension.js",
+	"scripts": {
+		"vscode:prepublish": "npm run compile",
+		"compile": "tsc -p ./",
+		"lint": "eslint . --ext .ts,.tsx",
+		"watch": "tsc -watch -p ./"
+	},
+	"devDependencies": {
+		"@types/node": "^12.12.0",
+		"@typescript-eslint/eslint-plugin": "^3.0.2",
+		"@typescript-eslint/parser": "^3.0.2",
+		"eslint": "^7.1.0",
+		"typescript": "^3.9.4",
+		"@types/vscode": "^1.32.0"
+	},
+
+	"contributes": {
+
+		"keybindings": [
+		  {
+			"command": "hw2.go2def",
+			"key": "ctrl+shift+down",
+			"when": "editorTextFocus"
+		  },
+		  {
+			"command": "hw2.run_scenario",
+			"key": "ctrl+shift+r",
+			"when": "editorTextFocus"
+		  }
+		  ,
+		  {
+			"command": "hw2.debug_scenario",
+			"key": "ctrl+shift+t",
+			"when": "editorTextFocus"
+		  }
+		],
+		"languages": [
+			{
+			  "id": "feature",
+			  "extensions": [".feature"],
+			  "aliases": ["feature"],
+			  "filenames": [],
+			  "configuration": "./language-configuration.json"
+			}
+		  ],
+		"grammars": [
+			{
+			  "language": "feature",
+			  "scopeName": "source.feature",
+			  "path": "./syntaxes/feature.tmGrammar.json"
+			}
+		],
+		"editor.semanticTokenColorCustomizations": {
+			"enabled": true,
+			"rules": {
+				"gherkin-table-header": {
+						"foreground": "#b42b80",
+						"fontStyle": "bold"
+				}
+			}
+		},
+		"views": {
+			"test": [
+				{
+					"id": "pytest",
+					"name": " PYTEST-BDD",
+					"contextualTitle": "BDD Test Explorer"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "hw2.runItem",
+				"title": "Run Selected Item",
+				"icon": {
+				  "light": "resources/light/run.svg",
+				  "dark": "resources/dark/run.svg"
+				}
+			},
+			{
+				"command": "hw2.debugItem",
+				"title": "Debug Selected Item",
+				"icon": {
+				  "light": "resources/light/bug.svg",
+				  "dark": "resources/dark/bug.svg"
+				}
+			},
+			{
+				"command": "hw2.go2source",
+				"title": "Go To Source",
+				"icon": {
+				  "light": "resources/light/file.svg",
+				  "dark": "resources/dark/file.svg"
+				}
+			},
+			{
+				"command": "hw2.refreshTestTreeView",
+				"title": "Refresh Test Explorer",
+				"icon": {
+				  "light": "resources/light/refresh.svg",
+				  "dark": "resources/dark/refresh.svg"
+				}
+			},
+			{
+				"command": "hw2.stopDebuging",
+				"title": "Stop Debuging",
+				"icon": {
+				  "light": "resources/light/stop.svg",
+				  "dark": "resources/dark/stop.svg"
+				}
+			},
+			{
+				"command": "hw2.collapseAll",
+				"title": "Collapse All",
+				"icon": {
+				  "light": "resources/light/collapse_all.svg",
+				  "dark": "resources/dark/collapse_all.svg"
+				}
+			},
+			{
+				"command": "hw2.expandAll",
+				"title": "Expand All",
+				"icon": {
+				  "light": "resources/light/expand_all.svg",
+				  "dark": "resources/dark/expand_all.svg"
+				}
+			},
+			{
+				"command": "hw2.onlyBdd",
+				"title": "Switch BDD Filter",
+				"icon": {
+				  "light": "resources/light/bdd_str.svg",
+				  "dark": "resources/dark/bdd_str.svg"
+				}
+			},
+			{
+				"command": "hw2.search_for_steps",
+				"title": "hw2: Refresh BDD Step Completions"
+			}
+		],
+		"menus": {
+			"commandPalette": [
+				{
+					"command": "hw2.runItem",
+					"when": "false"
+				},
+				{
+					"command": "hw2.debugItem",
+					"when": "false"
+				},
+				{
+					"command": "hw2.go2source",
+					"when": "false"
+				}
+			],
+			"view/item/context": [
+				{
+				  "command": "hw2.go2source",
+				  "when": "view == pytest",
+				  "group": "inline"
+				},
+				{
+					"command": "hw2.runItem",
+					"when": "view == pytest",
+					"group": "inline"
+				},
+				{
+					"command": "hw2.debugItem",
+					"when": "view == pytest",
+					"group": "inline"
+				}
+			],
+			"view/title": [
+				{
+					"command": "hw2.stopDebuging",
+					"when": "view == pytest",
+					"group": "navigation"
+				},
+				{
+					"command": "hw2.refreshTestTreeView",
+					"when": "view == pytest",
+					"group": "navigation"
+				},
+				{
+					"command": "hw2.onlyBdd",
+					"when": "view == pytest",
+					"group": "navigation"
+				}
+  
+			]
+		}
+
+	}
+}

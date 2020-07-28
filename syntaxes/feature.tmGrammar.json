@@ -1,0 +1,79 @@
+{
+    "scopeName": "source.feature",
+    "patterns": [{ "include": "#gherkin" }],
+    "repository": {
+      "gherkin": {
+        "patterns": [{ "include": "#letter" },
+          { "include": "#string" },
+          { "include": "#table" },
+          { "include": "#examples" },
+          { "include": "#keywords" },
+          { "include": "#examples-keywords" },
+          { "include": "#table-header" },
+          { "include": "#decorators" },
+          { "include": "#strings" },
+          { "include": "#comments" }]
+      },
+      "letter": {
+        "match": "^ *(Given|When|Then|And)",
+        "name": "storage.type.function.python"
+      },
+      "strings": {
+        "patterns": [
+          { "include": "#paren-strs" },
+          { "include": "#paren-str" }
+        ]
+      },
+      "paren-str": {
+        "begin": "\"|'",
+        "end": "\"|'|\r?\n",
+        "beginCaptures": {
+          "0": { "name": "punctuation.paren.open" }
+        },
+        "endCaptures": {
+          "0": { "name": "punctuation.paren.close" }
+        },
+        "name": "string.quoted.single.python",
+        "patterns": [{ "include": "#strings" }]
+      },
+      "paren-strs": {
+        "begin": "\"\"\"",
+        "end": "\"\"\"",
+        "beginCaptures": {
+          "0": { "name": "string" }
+        },
+        "endCaptures": {
+          "0": { "name": "string" }
+        },
+        "name": "string.quoted.single.python",
+        "patterns": [{ "include": "#string" }]
+      },
+      "table": {
+        "match": "^ *[|].*[|]",
+        "name": "constant.numeric.gherkin-table"
+      },
+      "examples": {
+        "match": "^ *Examples:",
+        "name": "support.function.builtin.python"
+      },
+      "examples-keywords": {
+        "match": "<.*>",
+        "name": "support.function.builtin.python"
+      },
+      "keywords": {
+        "match": "Scenario.*|Scenario Outline *:|Feature *:|Background *:",
+        "name": "source.python meta.function.python entity.name.function.python"
+      },
+
+      "decorators": {
+        "match": "@[a-zA-Z0-9]*",
+        "name": "source.python meta.function.decorator.python entity.name.function.decorator.python"
+      },
+      "comments": {
+        "match": "#.*",
+        "name": "comment"
+      },
+      
+      "name": "gherkin.group"
+    }
+  }
