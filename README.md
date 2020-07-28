@@ -17,10 +17,10 @@ Helps you with pytest BDD Tests
 
 
 ## Requirements
-### Python (ms-python.python) addon installed
-### Disable any "gherkin", "cucumber" related addons
+### *Python (ms-python.python) addon installed*
+### *Disable any "gherkin", "cucumber" related addons*
 
-### BDD tests should follow this structure:
+### *BDD tests should follow this structure:*
     template\
         features\
                 my_feature_1.feature
@@ -32,23 +32,23 @@ Helps you with pytest BDD Tests
         __init__.py
 
 ## Extension Settings
-### Add the following setting to your json settings file:
+### *Add the following setting to your json settings file:*
     "editor.semanticTokenColorCustomizations": {
         "enabled": true, // enable for all themes
     },
 
 ## Known Issues
 
-### A lot of bugs
+### *A lot of bugs*
 
 ## Themes tested
-### Darcula Pycharm with Light GUI
-### Darcula Pycharm with Dark GUI
-### Light (Visual Studio)
-### Light+ (default light)
-### Dark (Visual Studio)
-### Dark+ (default dark)
+### *Darcula Pycharm with Light GUI*
+### *Darcula Pycharm with Dark GUI*
+### *Light (Visual Studio)*
+### *Light+ (default light)*
+### *Dark (Visual Studio)*
+### *Dark+ (default dark)*
 
-## Version 0.0.2
+## Version 0.1.0
 
  **Enjoy!**
