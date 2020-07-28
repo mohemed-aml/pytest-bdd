@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as glob from 'glob';
 import { isUndefined } from 'util';
 import { promises } from 'dns';
-import * as bdd from './bdd_funcs';
+import * as bdd_funcs from './bdd_funcs';
 import { parse } from 'path';
 import { SIGVTALRM, POINT_CONVERSION_COMPRESSED } from 'constants';
 
@@ -33,7 +33,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	getParent(element: TestItem){
 		return element;
 	}
-
 
 	refresh(){
 		if(this.action === actionTypes.idle){
@@ -82,7 +81,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				var line = doc.lineAt(i).text.trim();
 				if (line.startsWith('Scenario') || line.startsWith('Scenario Outline')){
 					var label = line.split(':')[1].trim();
-					var label_exec = 'test_' + bdd.format_test_name(label);
+					var label_exec = 'test_' + label;
 					var fpath = element.fpath + '::' + label;
 
 					// Replace test name if @scenario decorator is used
@@ -93,15 +92,9 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					// Create Item
 					var ti = new TestItem(label, itemTypes.scenario, 0);
 					ti.fpath = fpath;
-					ti.test_path =  element.test_path?.replace('/c:/','C:/') + '::'	+ label_exec;
+					ti.test_path = bdd_funcs.format_test_path_name(element.test_path + '::'	+ label_exec);
 
-					// Update Type from output
-					if(this.results.has(ti.test_path)){
-						ti.type = this.results.get(ti.test_path);
-					}
-					if(this.is_running(ti.test_path)){
-						ti.type = itemTypes.loadingScenario
-					}
+					this.update_test_item_type(ti);
 					childs.push(ti);
 				}
 			}
@@ -109,19 +102,31 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		});
 	}
 
+	private update_test_item_type(item:TestItem){
+		// Update Type from output
+		if ( isUndefined(item.test_path)){return;}
+
+		if(this.results.has(item.test_path)){
+			item.type = this.results.get(item.test_path);
+		}
+		if(this.is_running(item.test_path)){
+			item.type = itemTypes.loadingScenario
+		}
+	}
+
 	private get_features(src: string, element: TestItem): Thenable<TestItem[]>{
 		if(isUndefined(element.test_path)) {return Promise.resolve([]);}
-		return bdd.get_doc_from_path(element.test_path).then(document =>{
+		return bdd_funcs.get_doc_from_path(element.test_path).then(document =>{
 			var labels: string[] = [];
 			var promise_all: Array<Thenable<TestItem[]>> = [];
 
 			var childs: TestItem[] = [];
-			// Scenarios pytest-bdd decorator
-			var decs : Array<bdd.Record> =
-				bdd.get_lines_starting(document, ['scenarios'], "(");
+			// Scenarios bdd.decorator
+			var decs : Array<bdd_funcs.Record> =
+				bdd_funcs.get_lines_starting(document, ['scenarios'], "(");
 			if (decs.length === 0){
-				var common_tests: Array<bdd.Record> =
-					bdd.get_lines_starting(document, ['def test'], "_");
+				var common_tests: Array<bdd_funcs.Record> =
+					bdd_funcs.get_lines_starting(document, ['def test'], "_");
 				
 				common_tests.forEach(ctest =>{
 					if(isUndefined(element.test_path)) {return Promise.resolve([]);}
@@ -130,13 +135,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					ti.fpath = element.test_path;
 					ti.test_path = element.test_path + '::' + label;
 			
-					// Update Type from output
-					if(this.results.has(ti.test_path)){
-						ti.type = this.results.get(ti.test_path);
-					}
-					if(this.is_running(ti.test_path)){
-						ti.type = itemTypes.loadingScenario
-					}
+					this.update_test_item_type(ti);
 					childs.push(ti);
 				});
 				return childs;
@@ -162,7 +161,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 						var ti = new TestItem(label, itemTypes.feature, 2);
 						if(isUndefined(pyfile)) {return Promise.resolve([]);}
 						ti.fpath = element.test_path?.replace(pyfile, 'features/'+ label);
-						ti.test_path = elem.file.path.replace('/c:/', 'C:/');
+						ti.test_path = bdd_funcs.format_test_path(elem.file.path);
 						childs.push(ti);
 						labels.push(ti.label);
 
@@ -173,7 +172,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 						var label = file.path.split('/')[ file.path.split('/').length -1];
 						var ti = new TestItem(label, itemTypes.feature, 2);
 						ti.fpath = file.path;
-						ti.test_path = element.fpath?.replace('/c:/', 'C:/');
+						ti.test_path = bdd_funcs.format_test_path(element.fpath?element.fpath:'');
 						childs.push(ti);
 						labels.push(ti.label);
 					});
@@ -181,8 +180,8 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				});
 				promise_all_decs.push(prom_desc);
 
-				// Scenario pytest-bdd decorator
-				var decs_single = bdd.get_lines_starting(document, ['@scenario'], "(");
+				// Scenario bdd.decorator
+				var decs_single = bdd_funcs.get_lines_starting(document, ['@scenario'], "(");
 				for (var i=0; i<decs_single.length; i++){
 					var elem = decs_single[i];
 					if(i+1 < document.lineCount){
@@ -247,7 +246,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					if (labels.indexOf(ti.label) < 0 && !isUndefined(label))
 					{
 						ti.fpath = element.fpath + '/' + label;
-						ti.test_path = ti.fpath.replace('/c:/', 'C:/');
+						ti.test_path = bdd_funcs.format_test_path(ti.fpath);
 						childs.push(ti);
 						labels.push(ti.label);
 					}
@@ -266,7 +265,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			var folder = vscode.workspace.workspaceFolders[0];
 			var ti = new TestItem(folder.name, itemTypes.folder, 2);
 			ti.fpath = folder.uri.path;
-			ti.test_path = folder.uri.path.replace('/c:/', 'C:/');
+			ti.test_path = bdd_funcs.format_test_path(folder.uri.path);
 			this._items.push(ti);
 			return Promise.resolve([ti]);
 		}else{ // Subfolders - Features - Python Test Files
@@ -341,7 +340,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private exec_command(test_path: string | undefined): Thenable<boolean>{
 		var exec = require('child_process').exec;
 		var tree = this;
-		var comm = 'pytest --cache-clear  "'+ test_path + '"';
+		var comm = bdd_funcs.pytest_com +'"'+ test_path + '"';
 
 		do{
 			comm = comm.replace('\\', '/');
@@ -352,8 +351,8 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
 			// command output is in stdout
-			bdd.output.append(stdout);
-			bdd.output.show();
+			bdd_funcs.output.append(stdout);
+			bdd_funcs.output.show();
 			tree.outputs.set(test_path, stdout);
 			tree.results.set(test_path, itemTypes.none)
 			if(stdout.indexOf('passed') >= 0){tree.results.set(test_path, itemTypes.passedScenario)}
@@ -372,7 +371,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 	public debug_test(test_path: string|undefined , debug=true){
 		var root_path =  this.get_root_folder()?.uri.fsPath + '\\';
-		root_path = root_path.replace('c:', 'C:');
+		root_path = bdd_funcs.format_test_path(root_path);
 
 		var opt = {
 			name: "Python: pytest",
@@ -382,7 +381,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			noDebug:!debug,
 			request: "launch",
 			module: "pytest",
-			args: ["--log-file", root_path +  bdd.log_file,
+			args: ["--log-file", root_path +  bdd_funcs.log_file,
 				   "--log-file-level", "DEBUG",
 				   "--log-file-format", "%(asctime)s-[%(levelname)8s]-%(message)s-(%(filename)s:%(lineno)s)",
 				   "--log-file-date-format", "%Y-%m-%d_%H:%M:%S",
@@ -410,7 +409,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			this.action = actionTypes.idle;
 		}
 		var item_finished = this.scenarios_to_run.shift();
-
+		
 		if(this.current_item.isScenario){
 			var type_result = itemTypes.scenario; 
 			if(this.results.has(this.current_item.test_path)) {
@@ -493,20 +492,20 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	public go_to_source(item: TestItem){
 		if(item.type === itemTypes.feature || item.type === itemTypes.python){
 			if (isUndefined(item.fpath)) {return;}
-			bdd.show_doc(item.fpath).then(te => {
-				bdd.select_focus_line(te, 0);
+			bdd_funcs.show_doc(item.fpath).then(te => {
+				bdd_funcs.select_focus_line(te, 0);
 			});
 
 		}else if(item.isScenario){
 			if (isUndefined(item.fpath)) {return;}
-			bdd.show_doc(item.fpath.split('::')[0]).then(te => {
+			bdd_funcs.show_doc(item.fpath.split('::')[0]).then(te => {
 				var lines_count = te.document.lineCount;
 				for (var i = 0; i<lines_count; i++)
 				{
 					var line = te.document.lineAt(i).text.trim();
 					if(RegExp('.*Scenario.*' + item.label).test(line)
 						|| RegExp('.*def.*' + item.label).test(line)){
-						bdd.select_focus_line(te, i);
+						bdd_funcs.select_focus_line(te, i);
 					}
 				}
 			});
@@ -526,9 +525,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	public show_output(item: TestItem){
 		const out_text = this.outputs.get(item.test_path);
 		if ( out_text != "" && !isUndefined(out_text)){
-			bdd.output.clear();
-			bdd.output.append(out_text);
-			bdd.output.show();		
+			bdd_funcs.output.clear();
+			bdd_funcs.output.append(out_text);
+			bdd_funcs.output.show();		
+		}
+		else{
+			this.view?.reveal(item, {select:true, focus:true, expand: true});
 		}
 	}
 }
@@ -551,7 +553,7 @@ export class TestItem extends vscode.TreeItem {
 	}
 
 	command = {
-			command: "hw2.show_output",
+			command: "bdd.show_output",
 			title: "Show Output",
 			arguments: [this]
 		};

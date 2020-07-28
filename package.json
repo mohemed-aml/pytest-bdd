@@ -1,10 +1,10 @@
 {
-	"name": "vt-bdd",
-	"displayName": "VT-BDD",
+	"name": "bdd",
+	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.1.0",
-	"repository": "http://git.ongame.com/scm/~vasileiost/vscode-pytest-bdd-addon.git",
+	"version": "0.1.2",
+	"repository": "http://git.ongame.com/scm/~vasileiost/vscode-bdd.addon.git",
 	"engines": {
 		"vscode": "^1.46.0"
 	},
@@ -35,18 +35,18 @@
 
 		"keybindings": [
 		  {
-			"command": "hw2.go2def",
+			"command": "bdd.go2def",
 			"key": "ctrl+shift+down",
 			"when": "editorTextFocus"
 		  },
 		  {
-			"command": "hw2.run_scenario",
+			"command": "bdd.run_scenario",
 			"key": "ctrl+shift+r",
 			"when": "editorTextFocus"
 		  }
 		  ,
 		  {
-			"command": "hw2.debug_scenario",
+			"command": "bdd.debug_scenario",
 			"key": "ctrl+shift+t",
 			"when": "editorTextFocus"
 		  }
@@ -87,7 +87,7 @@
 		},
 		"commands": [
 			{
-				"command": "hw2.runItem",
+				"command": "bdd.runItem",
 				"title": "Run Selected Item",
 				"icon": {
 				  "light": "resources/light/run.svg",
@@ -95,7 +95,7 @@
 				}
 			},
 			{
-				"command": "hw2.debugItem",
+				"command": "bdd.debugItem",
 				"title": "Debug Selected Item",
 				"icon": {
 				  "light": "resources/light/bug.svg",
@@ -103,7 +103,7 @@
 				}
 			},
 			{
-				"command": "hw2.go2source",
+				"command": "bdd.go2source",
 				"title": "Go To Source",
 				"icon": {
 				  "light": "resources/light/file.svg",
@@ -111,7 +111,7 @@
 				}
 			},
 			{
-				"command": "hw2.refreshTestTreeView",
+				"command": "bdd.refreshTestTreeView",
 				"title": "Refresh Test Explorer",
 				"icon": {
 				  "light": "resources/light/refresh.svg",
@@ -119,7 +119,7 @@
 				}
 			},
 			{
-				"command": "hw2.stopDebuging",
+				"command": "bdd.stopDebuging",
 				"title": "Stop Debuging",
 				"icon": {
 				  "light": "resources/light/stop.svg",
@@ -127,7 +127,7 @@
 				}
 			},
 			{
-				"command": "hw2.collapseAll",
+				"command": "bdd.collapseAll",
 				"title": "Collapse All",
 				"icon": {
 				  "light": "resources/light/collapse_all.svg",
@@ -135,7 +135,7 @@
 				}
 			},
 			{
-				"command": "hw2.expandAll",
+				"command": "bdd.expandAll",
 				"title": "Expand All",
 				"icon": {
 				  "light": "resources/light/expand_all.svg",
@@ -143,63 +143,63 @@
 				}
 			},
 			{
-				"command": "hw2.onlyBdd",
-				"title": "Switch BDD Filter",
+				"command": "bdd.onlyBdd",
+				"title": "bdd: Switch BDD Filter",
 				"icon": {
 				  "light": "resources/light/bdd_str.svg",
 				  "dark": "resources/dark/bdd_str.svg"
 				}
 			},
 			{
-				"command": "hw2.search_for_steps",
-				"title": "hw2: Refresh BDD Step Completions"
+				"command": "bdd.search_for_steps",
+				"title": "bdd: Refresh BDD Step Completions"
 			}
 		],
 		"menus": {
 			"commandPalette": [
 				{
-					"command": "hw2.runItem",
+					"command": "bdd.runItem",
 					"when": "false"
 				},
 				{
-					"command": "hw2.debugItem",
+					"command": "bdd.debugItem",
 					"when": "false"
 				},
 				{
-					"command": "hw2.go2source",
+					"command": "bdd.go2source",
 					"when": "false"
 				}
 			],
 			"view/item/context": [
 				{
-				  "command": "hw2.go2source",
+				  "command": "bdd.go2source",
 				  "when": "view == pytest",
 				  "group": "inline"
 				},
 				{
-					"command": "hw2.runItem",
+					"command": "bdd.runItem",
 					"when": "view == pytest",
 					"group": "inline"
 				},
 				{
-					"command": "hw2.debugItem",
+					"command": "bdd.debugItem",
 					"when": "view == pytest",
 					"group": "inline"
 				}
 			],
 			"view/title": [
 				{
-					"command": "hw2.stopDebuging",
+					"command": "bdd.stopDebuging",
 					"when": "view == pytest",
 					"group": "navigation"
 				},
 				{
-					"command": "hw2.refreshTestTreeView",
+					"command": "bdd.refreshTestTreeView",
 					"when": "view == pytest",
 					"group": "navigation"
 				},
 				{
-					"command": "hw2.onlyBdd",
+					"command": "bdd.onlyBdd",
 					"when": "view == pytest",
 					"group": "navigation"
 				}

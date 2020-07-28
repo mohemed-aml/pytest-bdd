@@ -5,38 +5,38 @@
 import * as vscode from 'vscode';
 import { legend, DocumentSemanticTokensProvider } from './scemanticToken';
 import { TestItemProvider} from './testExplorer';
-import * as bdd from './bdd_funcs';
+import * as bdd_funcs from './bdd_funcs';
 import { isUndefined } from 'util';
 
 
-var search: bdd.Search;
+var search: bdd_funcs.Search;
 export var testProv = new TestItemProvider();
 
 export function activate(context: vscode.ExtensionContext) {
 	// Search for BDD Steps and Decorators
 	if(!search){
-		search = bdd.search_step_files_and_decs();
+		search = bdd_funcs.search_step_files_and_decs();
 	}
 
 	// Commands
-	vscode.commands.registerCommand('hw2.search_for_steps', () => {
-		search = bdd.search_step_files_and_decs();
+	vscode.commands.registerCommand('bdd.search_for_steps', () => {
+		search = bdd_funcs.search_step_files_and_decs();
 	});
-	vscode.commands.registerCommand('hw2.go2def', () => {
-		bdd.go_to_step_definition(search.step_decs);
+	vscode.commands.registerCommand('bdd.go2def', () => {
+		bdd_funcs.go_to_step_definition(search.step_decs);
 	});
-	vscode.commands.registerCommand('hw2.run_scenario', () => {
-		bdd.run_scenario();
+	vscode.commands.registerCommand('bdd.run_scenario', () => {
+		bdd_funcs.run_scenario();
 	});
-	vscode.commands.registerCommand('hw2.debug_scenario', () => {
-		bdd.debug_scenario();
+	vscode.commands.registerCommand('bdd.debug_scenario', () => {
+		bdd_funcs.debug_scenario();
 	});
 
 	// Completions Provider
 	const complsProv =vscode.languages.registerCompletionItemProvider('feature', {
 		provideCompletionItems(document: vscode.TextDocument, position: vscode.Position,
 							   token: vscode.CancellationToken, context: vscode.CompletionContext){
-				return bdd.get_completions(search);
+				return bdd_funcs.get_completions(search);
 		}
 	});
 	context.subscriptions.push(complsProv);
@@ -60,31 +60,31 @@ function init_test_explorer(testProv: TestItemProvider){
 	testProv.coms.forEach(element => { element.dispose()});
 
 	// Test Explorer TreeView Commands
-	testProv.coms.push(vscode.commands.registerCommand('hw2.runItem', (item) => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.runItem', (item) => {
 		testProv.run_explorer_test(item);
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.debugItem', (item) => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.debugItem', (item) => {
 		testProv.debug_explorer_test(item);
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.go2source', (item) => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.go2source', (item) => {
 		testProv.go_to_source(item);
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.refreshTestTreeView', () => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
 		testProv.refresh();
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.stopDebuging', () => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.stopDebuging', () => {
 		testProv.stopDebuging();
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.collapseAll', () => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.collapseAll', () => {
 		testProv.collapseAll();
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.expandAll', () => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.expandAll', () => {
 		testProv.expandAll();
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.onlyBdd', () => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.onlyBdd', () => {
 		testProv.switch_bdd_filter();
 	}))
-	testProv.coms.push(vscode.commands.registerCommand('hw2.show_output', (item) => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.show_output', (item) => {
 		testProv.show_output(item);
 	}))
 }
