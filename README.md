@@ -49,6 +49,5 @@ Helps you with pytest BDD Tests
 ### *Dark (Visual Studio)*
 ### *Dark+ (default dark)*
 
-## Version 0.1.2
 
  **Enjoy!**

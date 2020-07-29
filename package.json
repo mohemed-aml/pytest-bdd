@@ -3,8 +3,9 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.1.2",
-	"repository": "http://git.ongame.com/scm/~vasileiost/vscode-bdd.addon.git",
+	"version": "0.1.4",
+	"icon":"resources/main.png",
+	"repository": { "type": "git", "url": "https://gitlab.com/vtenentes/pytest-bdd.git" },
 	"engines": {
 		"vscode": "^1.46.0"
 	},
