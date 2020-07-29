@@ -1,53 +1,55 @@
 ## PYTEST-BDD UNOFFICIAL README
 
-Helps you with pytest BDD Tests
+### pytest-bdd extension
 
 ## Features
-### *Syntax Highlighting for feature files*
-### *Auto Completions for BDD steps while editing a feature file*
-### *Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down (available for simple string steps, steps using custom "Parser" and steps using "parsers.parse")*
-### Run any bdd scenario directly from the feature file by clicking ctr+shift+r (also available with no bdd tests)
-### *Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)*
+ - ### Syntax Highlighting for feature files
+ - ### Auto Completions for BDD steps while editing a feature file
+ - ### Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down (available for simple string steps, steps using custom "Parser" and steps using "parsers.parse")
+ - ### Run any bdd scenario directly from the feature file by clicking ctr+shift+r (also available with no bdd tests)
+ - ### Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)
 
-### *Integrated Test explorer*:
-### *Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios*
-### *Test explorer: Redirect from the test explorer item to the file*
-### *Test explorer: Check last output by clicking an item (not available for debugging)*
+ - ### Integrated Test explorer:
+ - ### Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios
+ - ### Test explorer: Redirect from the test explorer item to the file
+ - ### Test explorer: Check last output by clicking an item (not available for debugging)
 
 
 
 ## Requirements
-### *Python (ms-python.python) addon installed*
-### *Disable any "gherkin", "cucumber" related addons*
+ - ### Python (ms-python.python) addon installed
+ - ### Disable any "gherkin", "cucumber" related addons
 
-### *BDD tests should follow this structure:*
-    template\
-        features\
-                my_feature_1.feature
-                my_feature_2.feature
-        step_defs\
-                my_steps_1_steps.py (must end with '_steps.py')
-                my_steps_2_steps.py
-        test_run_my_features.py (must start with 'test_' and to include the features, scenarios("./features/"))
-        __init__.py
+ - ### BDD tests should follow this structure:
+        template\
+            features\
+                    my_feature_1.feature
+                    my_feature_2.feature
+            step_defs\
+                    my_steps_1_steps.py (must end with '_steps.py')
+                    my_steps_2_steps.py
+            test_run_my_features.py (must start with 'test_' and to include the features, scenarios("./features/"))
+            __init__.py
 
+ - ### Restart vscode after installing this extension
+ - ### The extension is activated when a feature or python file is opened
 ## Extension Settings
-### *Add the following setting to your json settings file:*
-    "editor.semanticTokenColorCustomizations": {
-        "enabled": true, // enable for all themes
-    },
+ - ### Add the following setting to your json settings file:
+        "editor.semanticTokenColorCustomizations": {
+            "enabled": true, // enable for all themes
+        },
 
 ## Known Issues
 
-### *A lot of bugs*
+ - ### A lot of bugs
 
 ## Themes tested
-### *Darcula Pycharm with Light GUI*
-### *Darcula Pycharm with Dark GUI*
-### *Light (Visual Studio)*
-### *Light+ (default light)*
-### *Dark (Visual Studio)*
-### *Dark+ (default dark)*
+ - ### Darcula Pycharm with Light GUI
+ - ### Darcula Pycharm with Dark GUI
+ - ### Light (Visual Studio)
+ - ### Light+ (default light)
+ - ### Dark (Visual Studio)
+ - ### Dark+ (default dark)
 
 
- **Enjoy!**
+ Enjoy!
