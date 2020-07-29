@@ -5,7 +5,7 @@ Helps you with pytest BDD Tests
 ## Features
 ### *Syntax Highlighting for feature files*
 ### *Auto Completions for BDD steps while editing a feature file*
-### *Redirecting from the feature bdd step to step definition function by clicking ctr+shift+down (available for simple string steps and steps using custom "Parser")*
+### *Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down (available for simple string steps, steps using custom "Parser" and steps using "parsers.parse")*
 ### Run any bdd scenario directly from the feature file by clicking ctr+shift+r (also available with no bdd tests)
 ### *Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)*
 
