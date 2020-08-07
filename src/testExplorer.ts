@@ -51,7 +51,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public switch_bdd_filter(){
-		this.only_bdd = !this.only_bdd
+		this.only_bdd = !this.only_bdd;
 		this._onDidChangeTreeData.fire(this._items[0]);
 		this.view?.reveal(this._items[0], {select:true, focus:true, expand: false});
 	}
@@ -110,7 +110,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			item.type = this.results.get(item.test_path);
 		}
 		if(this.is_running(item.test_path)){
-			item.type = itemTypes.loadingScenario
+			item.type = itemTypes.loadingScenario;
 		}
 	}
 
@@ -217,7 +217,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				var childs: TestItem[] = [];
 					pr.forEach( arr => {
 						arr.forEach(element => {
-									childs.push(element);
+							childs.push(element);
 						});
 					});
 					return childs;
@@ -297,6 +297,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public debug_explorer_test(item: TestItem){
+		if(this.action !== actionTypes.idle){return;}
 		this.process_explorer_tests_one_by_one(item, true);
 	}
 
@@ -305,6 +306,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		
 		if(this.scenarios_to_run.length === 0){
 			this.get_scenarios_list(item).then( scens => {
+				if(scens.length === 0) {return;}
 				this.scenarios_to_run = scens;
 				this.running_scenarios = [scens[0]];
 				const text = this.running_scenarios[0].test_path;
@@ -346,7 +348,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			comm = comm.replace('\\', '/');
 		}while( comm.indexOf('\\') >=0);
 		var root = vscode.workspace.rootPath;
-		comm = 'cd ' + root + ' &' + comm
+		comm = 'cd ' + root + ' &' + comm;
 
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
@@ -354,13 +356,14 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			bdd_funcs.output.append(stdout);
 			bdd_funcs.output.show();
 			tree.outputs.set(test_path, stdout);
-			tree.results.set(test_path, itemTypes.none)
-			if(stdout.indexOf('passed') >= 0){tree.results.set(test_path, itemTypes.passedScenario)}
-			if(stdout.indexOf('skipped') >= 0){tree.results.set(test_path, itemTypes.skippedScenario)}
-			if(stdout.indexOf('failed') >= 0){tree.results.set(test_path, itemTypes.failedScenario)}
+			tree.results.set(test_path, itemTypes.scenario);
+			if(stdout.indexOf('passed') >= 0){tree.results.set(test_path, itemTypes.passedScenario);}
+			if(stdout.indexOf('skipped') >= 0){tree.results.set(test_path, itemTypes.skippedScenario);}
+			if(stdout.indexOf('failed') >= 0){tree.results.set(test_path, itemTypes.failedScenario);}
 
-			if (stdout ===''){reject(stderr)}
+			if (stdout ===''){reject(stderr);}
 			resolve(true);
+			
 			tree.debugSessionStoped(true);
 
 			});
@@ -399,7 +402,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	private debugSessionStopedListener = vscode.debug.onDidTerminateDebugSession( ds => {
-		this.debugSessionStoped()
+		this.debugSessionStoped();
 	});
 
 	private debugSessionStoped(get_from_output=false){
@@ -503,8 +506,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				for (var i = 0; i<lines_count; i++)
 				{
 					var line = te.document.lineAt(i).text.trim();
-					if(RegExp('.*Scenario.*' + item.label).test(line)
-						|| RegExp('.*def.*' + item.label).test(line)){
+					var scen ='';
+					if(line.split(':').length === 2){
+					scen = line.split(':')[1].trim();
+					}
+					var fun = line.split('(')[0].replace('def', '').trim();
+					if(item.label === scen || item.label === fun){
 						bdd_funcs.select_focus_line(te, i);
 					}
 				}
@@ -522,9 +529,9 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		return true;
 	}
 
-	public show_output(item: TestItem){
+	public item_selected(item: TestItem){
 		const out_text = this.outputs.get(item.test_path);
-		if ( out_text != "" && !isUndefined(out_text)){
+		if ( out_text !== "" && !isUndefined(out_text)){
 			bdd_funcs.output.clear();
 			bdd_funcs.output.append(out_text);
 			bdd_funcs.output.show();		
@@ -533,6 +540,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			this.view?.reveal(item, {select:true, focus:true, expand: true});
 		}
 	}
+
+	private item_expanded = this.view?.onDidExpandElement( ls => {
+    var x = 1;
+	});
+
 }
 
 export class TestItem extends vscode.TreeItem {
@@ -553,8 +565,8 @@ export class TestItem extends vscode.TreeItem {
 	}
 
 	command = {
-			command: "bdd.show_output",
-			title: "Show Output",
+			command: "bdd.item_selected",
+			title: "Select Item",
 			arguments: [this]
 		};
 	

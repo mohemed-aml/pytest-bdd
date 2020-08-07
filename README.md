@@ -13,8 +13,9 @@
  - ### Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios
  - ### Test explorer: Redirect from the test explorer item to the file
  - ### Test explorer: Check last output by clicking an item (not available for debugging)
+  - ### Test explorer: Option to show only BDD scenarios
 
-
+ - ### Find Dbb step decorator references (right click -> Bdd: Find References). Results are shown in test view
 
 ## Requirements
  - ### Python (ms-python.python) addon installed
@@ -33,6 +34,7 @@
 
  - ### Restart vscode after installing this extension
  - ### The extension is activated when a feature or python file is opened
+
 ## Extension Settings
  - ### Add the following setting to your json settings file:
         "editor.semanticTokenColorCustomizations": {

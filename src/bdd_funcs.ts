@@ -4,7 +4,8 @@ import {testProv} from './extension';
 
 export var output = vscode.window.createOutputChannel('bdd-output (run)');
 export var term = vscode.window.createTerminal('bdd-output');
-export var pytest_com = 'pytest --cache-clear -q '
+export var pytest_com = 'pytest --cache-clear -q ';
+export const log_file: string = "pytest_bdd_logs.log";
 
 export class Record {
 	text = '';
@@ -33,9 +34,6 @@ export function exec_command(com: string){
 	});
 }
 
-export const log_file: string = "pytest_bdd_logs.log";
-export const term_log_file: string = "pytest_bdd_output.txt";
-
 export function debug_scenario(){
 	run_scenario(true);
 }
@@ -44,9 +42,10 @@ export function run_scenario(debug=false){
 	// Get step text from the active text editor
 	var line_num = vscode.window.activeTextEditor?.selection.start.line;
 	var filename = vscode.window.activeTextEditor?.document.uri.path;
-	if (isUndefined(line_num)){return;}
+	if (isUndefined(line_num)){return;} 
 	
 	do {
+		
 		var step = vscode.window.activeTextEditor?.document.lineAt(line_num);
 		if (isUndefined(step)){	return;	}
 		line_num -= 1;
@@ -70,24 +69,30 @@ export function run_scenario(debug=false){
 		});
 		return;
 	}else{
-		do {
-			var step = vscode.window.activeTextEditor?.document.lineAt(line_num);
-			if (isUndefined(step)){	return;	}
-			line_num -= 1;
-		} while( line_num >=0 && step?.text.indexOf('def ') < 0);
-
-		var step_str = step.text.split('(')[0].replace('def', '').trim();
+		var step_str = get_function_above();
 		var comm = filename + '::' + step_str ;
 		run_or_debug(comm, debug);
 	}
 }
 
+export function get_function_above(): string {
+	var line_num = vscode.window.activeTextEditor?.selection.start.line;
+	if( isUndefined(line_num)){return '';}
+	do {
+		var step = vscode.window.activeTextEditor?.document.lineAt(line_num);
+		if (isUndefined(step)){	return '';}
+		line_num -= 1;
+	} while( line_num >=0 && step?.text.indexOf('def ') < 0);
+
+	var step_str = step.text.split('(')[0].replace('def', '').trim();
+	return step_str;
+}
+
 function run_or_debug(test_path: string, debug: boolean){
 	var root = vscode.workspace.rootPath;
-	test_path = format_test_path_name(test_path)
-
+	test_path = format_test_path(test_path);
 	if(debug){
-		testProv.debug_test(test_path, true)
+		testProv.debug_test(test_path, true);
 	}else{
 		// term.sendText('cd ' + root );
 		term.sendText(pytest_com +'"'+ test_path + '"');
@@ -95,12 +100,19 @@ function run_or_debug(test_path: string, debug: boolean){
 	}
 }
 
+vscode.window.onDidCloseTerminal(closed_term =>{
+	if(closed_term.name === term.name){
+		term.dispose();
+		term = vscode.window.createTerminal('bdd-output');
+	}
+});
+
 export function format_test_path_name(comm: string): string{
-	if(comm.split('::').length == 2){
+	if(comm.split('::').length === 2){
 		var path = comm.split('::')[0];
 		var name = comm.split('::')[1];
 		path = format_test_path(path);
-		name = format_test_name(name)
+		name = format_test_name(name);
 		return path + '::' + name;
 	}else{
 		return comm;
@@ -108,11 +120,12 @@ export function format_test_path_name(comm: string): string{
 }
 
 export function format_test_name(name: string): string{
-	return name.replace(/ /gi, '_').replace(/-/gi, '').toLowerCase();
+	return 	name.replace(/ /gi, '_').replace(/-/gi, '')
+		.replace(/,/gi, '').replace(/\./gi, '').toLowerCase();
 }
 
 export function format_test_path(path: string): string{
-		var new_path = path
+		var new_path = path;
 		do{
 			new_path = new_path.replace('\\', '/');
 		}while( new_path.indexOf('\\') >=0);
@@ -121,19 +134,23 @@ export function format_test_path(path: string): string{
 					   .replace('c:/', 'C:/');
 }
 
-
-export function get_completions(search: Search): vscode.CompletionItem[] {
+export function get_completions(search: Search, starting: string): vscode.CompletionItem[] {
 	var compls: Array<vscode.CompletionItem> = [];
 	search.step_decs.forEach(element => {
-		var completion_text = element.text;
-
+		var completion_text = element.text.trim();
+		completion_text = completion_text.charAt(0).toUpperCase() + completion_text.slice(1);
+	
 		while (completion_text.indexOf('{') >= 0){
 			completion_text = completion_text.replace('{','"');
 			completion_text = completion_text.replace('}','"');
 		}
-
+		
+		if(!completion_text.toLocaleLowerCase().startsWith(starting.toLowerCase().trim())){return;}
+		
+		completion_text = completion_text.slice(starting.length);
+		
 		const snip = new vscode.CompletionItem(completion_text);
-		var insert_text = completion_text.charAt(0).toUpperCase() + completion_text.slice(1);
+		var insert_text = completion_text;
 		snip.insertText = new vscode.SnippetString(insert_text);
 		var list = element.file.path.split('/');
 		var fname = list[list.length-1];
@@ -142,17 +159,17 @@ export function get_completions(search: Search): vscode.CompletionItem[] {
 		snip.documentation = new vscode.MarkdownString(doc, true);
 		snip.documentation.appendCodeblock('File: '+ fname, 'python');
 		snip.documentation.appendCodeblock('\n' + insert_text);
+		snip.label = completion_text.replace(starting.trim(), '');
+				
 
 		snip.kind = vscode.CompletionItemKind.Text;
-		if (compls.indexOf(snip) <= 0 ){
-			compls.push(snip);
-		}
+		compls.push(snip);
 	});
 	// return all completion items as array
 	return compls;
 }
 
-function record_matches_step(record: Record, step: string|undefined): Boolean
+export function record_matches_step(record: Record, step: string|undefined): Boolean
 {
 	step = step?.toLowerCase();
 	var rec_text = record.text.toLowerCase();
@@ -268,16 +285,54 @@ export function show_doc(path: string, col=1): Thenable<vscode.TextEditor>{
 	});
 }
 
-export function select_focus_line(doc: vscode.TextEditor, line: number)
+export function select_focus_line(doc: vscode.TextEditor, line: number, type=3)
 {
 	var pos = new vscode.Position(line, 0);
 	var pos2 = new vscode.Position(line+1, 0);
 	doc.selection = new vscode.Selection(pos, pos2);
 	var range = new vscode.Range(pos, pos2);
-	doc.revealRange(range, 3);
+	doc.revealRange(range, type);
 }
 
-export function search_step_files_and_decs(): Search{
+
+export function search_feature_files_for_refs(): Thenable<Record[]>{
+
+
+	return vscode.workspace.findFiles("**/features/*.feature").then((files ) => {
+		var promises: Array<Thenable<Record[]>> = [];
+		files.forEach((file) => {
+			var prom = vscode.workspace.openTextDocument(file).then((document) => {
+				var start_words = ['Given', 'When', 'Then'];
+				var feature_refs:Array<Record> = [] = [];
+				var feature_files:Array<vscode.Uri> = [] = [];
+
+				var decs : Array<Record> =
+					get_lines_starting(document, start_words, " ");
+				decs.forEach(element => {
+					// element.text = element.text.replace('','');
+					element.text = element.text.trim();
+					feature_refs.push(element);
+				});
+				return Promise.resolve(feature_refs);
+			});
+
+			promises.push(prom);
+		});
+
+		return Promise.all(promises).then(pr=>{
+			var childs: Array<Record> = [];
+			pr.forEach( arr => {
+				arr.forEach(element => {
+					childs.push(element);
+				});
+			});
+			return childs;
+		});
+	});
+
+}
+
+export function search_step_files_for_decs(): Search{
 
 	var step_decs:Array<Record> = [] = [];
 	var step_files:Array<vscode.Uri> = [] = [];
@@ -291,14 +346,7 @@ export function search_step_files_and_decs(): Search{
 				var decs : Array<Record> =
 					get_lines_starting(document, start_words, "(");
 				decs.forEach(element => {
-					element.text = element.text.replace('@','');
-					element.text = element.text.replace('(Parser(\'',' ');
-					element.text = element.text.replace('(parsers.parse(\'',' ');
-					element.text = element.text.replace('\'))',' ');
-					element.text = element.text.replace('(\'',' ');
-					element.text = element.text.replace('\')','');
-					element.text = element.text.replace('\\n{table:T}',' ');
-					element.text = element.text.trim();
+					element.text = format_decorator(element.text);
 					step_decs.push(element);
 				});
 
@@ -309,6 +357,14 @@ export function search_step_files_and_decs(): Search{
 	return new Search(step_decs, step_files);
 }
 
+export function format_decorator(text: string): string{
+	return text.replace('@','').replace('(Parser(\'',' ')
+	.replace('(parsers.parse(\'',' ')	.replace('\'))',' ')
+	.replace('(\'',' ')	.replace('\')','')
+	.replace('\\n{table:T}',' ')	.trim();
+
+}
+
 vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
 	if ((document.languageId === "feature"
 		|| (document.languageId === "python" && document.fileName.indexOf('step_defs')>=0) )
@@ -316,3 +372,4 @@ vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
 			vscode.commands.executeCommand('bdd.search_for_steps');
     }
 });
+

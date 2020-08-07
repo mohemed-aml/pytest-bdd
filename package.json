@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.1.5",
+	"version": "0.1.6",
 	"icon":"resources/main.png",
 	"repository": { "type": "git", "url": "https://gitlab.com/vtenentes/pytest-bdd.git" },
 	"engines": {
@@ -81,8 +81,13 @@
 			"test": [
 				{
 					"id": "pytest",
-					"name": " PYTEST-BDD",
+					"name": " Pytest bdd tests",
 					"contextualTitle": "BDD Test Explorer"
+				},
+				{
+					"id": "bdd-refs",
+					"name": " Pytest bdd Refs",
+					"contextualTitle": "BDD Step Function References"
 				}
 			]
 		},
@@ -106,6 +111,14 @@
 			{
 				"command": "bdd.go2source",
 				"title": "Go To Source",
+				"icon": {
+				  "light": "resources/light/file.svg",
+				  "dark": "resources/dark/file.svg"
+				}
+			},
+			{
+				"command": "bdd.go2Reference",
+				"title": "Go To Reference",
 				"icon": {
 				  "light": "resources/light/file.svg",
 				  "dark": "resources/dark/file.svg"
@@ -145,7 +158,7 @@
 			},
 			{
 				"command": "bdd.onlyBdd",
-				"title": "bdd: Switch BDD Filter",
+				"title": "Bdd: Switch BDD Filter",
 				"icon": {
 				  "light": "resources/light/bdd_str.svg",
 				  "dark": "resources/dark/bdd_str.svg"
@@ -153,10 +166,20 @@
 			},
 			{
 				"command": "bdd.search_for_steps",
-				"title": "bdd: Refresh BDD Step Completions"
+				"title": "Bdd: Refresh BDD Step Completions"
+			},
+			{
+				"command": "bdd.find_references",
+				"title": "Bdd: Find References"
 			}
+			
 		],
 		"menus": {
+			"editor/context": [{
+				"when": "resourceLangId == python",
+				"command": "bdd.find_references",
+				"group": "BDD"
+		  }],
 			"commandPalette": [
 				{
 					"command": "bdd.runItem",
@@ -169,9 +192,18 @@
 				{
 					"command": "bdd.go2source",
 					"when": "false"
+				},
+				{
+					"command": "bdd.go2Reference",
+					"when": "false"
 				}
 			],
 			"view/item/context": [
+				{
+					"command": "bdd.go2Reference",
+					"when": "view == bdd-refs",
+					"group": "inline"
+				},
 				{
 				  "command": "bdd.go2source",
 				  "when": "view == pytest",
