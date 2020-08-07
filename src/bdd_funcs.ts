@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {isUndefined} from 'util';
 import {testProv} from './extension';
+import { off } from 'process';
 
 export var output = vscode.window.createOutputChannel('bdd-output (run)');
 export var term = vscode.window.createTerminal('bdd-output');
@@ -169,7 +170,7 @@ export function get_completions(search: Search, starting: string): vscode.Comple
 	return compls;
 }
 
-export function record_matches_step(record: Record, step: string|undefined): Boolean
+export function record_matches_step(record: Record, step: string|undefined, findDecorator=false): Boolean
 {
 	step = step?.toLowerCase();
 	var rec_text = record.text.toLowerCase();
@@ -302,7 +303,7 @@ export function search_feature_files_for_refs(): Thenable<Record[]>{
 		var promises: Array<Thenable<Record[]>> = [];
 		files.forEach((file) => {
 			var prom = vscode.workspace.openTextDocument(file).then((document) => {
-				var start_words = ['Given', 'When', 'Then'];
+				var start_words = ['Given', 'When', 'Then', 'And'];
 				var feature_refs:Array<Record> = [] = [];
 				var feature_files:Array<vscode.Uri> = [] = [];
 
