@@ -37,9 +37,23 @@ export function activate(context: vscode.ExtensionContext) {
 		bdd_funcs.search_feature_files_for_refs().then( (recs)=>{
 			var line = vscode.window.activeTextEditor?.selection.active.line;
 			if ( isUndefined(line)) {return;}
+			var doc = vscode.window.activeTextEditor?.document;
+			if ( isUndefined(doc)) {return;}
 			var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
-			if ( isUndefined(dec)) {return;}
-			dec = bdd_funcs.format_decorator(dec);
+
+	 		var text = dec;
+			if ( isUndefined(text)) {return;}
+			if(text.indexOf(')') < 0){
+				
+				text = text.replace('+', '');
+				text = text.replace('\\', '');
+				text = bdd_funcs.format_decorator(text);
+				text += bdd_funcs.format_decorator(doc.lineAt(line + 1).text);
+			}else{
+				text = bdd_funcs.format_decorator(text);
+			}
+			dec = text;
+
 			dec.replace('{', "\"").replace('}', "\"");
 	
 			var rec_from_dec = new bdd_funcs.Record();
@@ -55,9 +69,22 @@ export function activate(context: vscode.ExtensionContext) {
 			init_refs_explorer();
 			refsProv.results = results;
 			
+			// var commands = 	vscode.commands.getCommands().then(coms =>{
+			// 	var wcomms = [];
+			// 	coms.forEach( c=>{
+			// 		if (c.startsWith('workbench.vie')){
+			// 			wcomms.push(c);
+			// 		}
+			// 	});	
+			
+			// });
+
+			vscode.commands.executeCommand("workbench.view.extension.bdd_references_container");
+
+			
 		});
 	});
-
+	
 	// Completions Provider
 	const complsProv =vscode.languages.registerCompletionItemProvider('feature', {
 		provideCompletionItems(document: vscode.TextDocument, position: vscode.Position,
@@ -82,8 +109,8 @@ export function activate(context: vscode.ExtensionContext) {
 	init_test_explorer(testProv);
 
 
-	vscode.window.registerTreeDataProvider('bdd-refs', refsProv);
-	refsProv.view = vscode.window.createTreeView("bdd-refs", {treeDataProvider: refsProv, showCollapseAll: true});
+	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
+	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
 
 	
 }
@@ -94,8 +121,8 @@ function init_refs_explorer(){
 	refsProv.view?.dispose();
 	
 	refsProv = new RefItemProvider();
-	vscode.window.registerTreeDataProvider('bdd-refs', refsProv);
-	refsProv.view = vscode.window.createTreeView("bdd-refs", {treeDataProvider: refsProv, showCollapseAll: true});
+	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
+	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
 
 	// Refs Explorer TreeView Commands
 	refsProv.coms.push(vscode.commands.registerCommand('bdd.go2Reference', (item) => {

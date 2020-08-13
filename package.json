@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.1.7",
+	"version": "0.1.8",
 	"icon":"resources/main.png",
 	"repository": { "type": "git", "url": "https://gitlab.com/vtenentes/pytest-bdd.git" },
 	"engines": {
@@ -33,7 +33,6 @@
 	},
 
 	"contributes": {
-
 		"keybindings": [
 		  {
 			"command": "bdd.go2def",
@@ -77,20 +76,37 @@
 				}
 			}
 		},
+		"viewsContainers": {
+			"activitybar": [
+				{
+				"id": "bdd_references_container",
+				"title": "BDD References",
+				"icon": "resources/dark/reference.svg"
+				}
+			]
+		},
 		"views": {
 			"test": [
 				{
 					"id": "pytest",
 					"name": " Pytest bdd tests",
 					"contextualTitle": "BDD Test Explorer"
-				},
+				}
+			],
+			"bdd_references_container": [
 				{
-					"id": "bdd-refs",
+					"id": "bdd_refs",
 					"name": " Pytest bdd Refs",
 					"contextualTitle": "BDD Step Function References"
 				}
 			]
 		},
+		"viewsWelcome": [
+			{
+			"view": "bdd_refs",
+			"contents": "No Bdd Step References Found"
+			}
+		],
 		"commands": [
 			{
 				"command": "bdd.runItem",
@@ -201,7 +217,7 @@
 			"view/item/context": [
 				{
 					"command": "bdd.go2Reference",
-					"when": "view == bdd-refs",
+					"when": "view == bdd_refs",
 					"group": "inline"
 				},
 				{

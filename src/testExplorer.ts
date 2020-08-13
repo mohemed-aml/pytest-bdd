@@ -102,18 +102,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		});
 	}
 
-	private update_test_item_type(item:TestItem){
-		// Update Type from output
-		if ( isUndefined(item.test_path)){return;}
-
-		if(this.results.has(item.test_path)){
-			item.type = this.results.get(item.test_path);
-		}
-		if(this.is_running(item.test_path)){
-			item.type = itemTypes.loadingScenario;
-		}
-	}
-
 	private get_features(src: string, element: TestItem): Thenable<TestItem[]>{
 		if(isUndefined(element.test_path)) {return Promise.resolve([]);}
 		return bdd_funcs.get_doc_from_path(element.test_path).then(document =>{
@@ -292,6 +280,18 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		}
 	}
 
+	private update_test_item_type(item:TestItem){
+		// Update Type from output
+		if ( isUndefined(item.test_path)){return;}
+
+		if(this.results.has(item.test_path)){
+			item.type = this.results.get(item.test_path);
+		}
+		if(this.is_running(item.test_path)){
+			item.type = itemTypes.loadingScenario;
+		}
+	}
+
 	public run_explorer_test(item: TestItem){
 		this.process_explorer_tests_one_by_one(item, false);
 	}
@@ -340,6 +340,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 	
 	private exec_command(test_path: string | undefined): Thenable<boolean>{
+		if (isUndefined(test_path)){return Promise.reject();}
 		var exec = require('child_process').exec;
 		var tree = this;
 		var comm = bdd_funcs.pytest_com +'"'+ test_path + '"';
@@ -348,7 +349,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			comm = comm.replace('\\', '/');
 		}while( comm.indexOf('\\') >=0);
 		var root = vscode.workspace.rootPath;
+		
+		bdd_funcs.output.append("\n==================  TEST STARTED  ==================\n");
+		bdd_funcs.output.append(test_path);
 		comm = 'cd ' + root + ' &' + comm;
+
 
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {

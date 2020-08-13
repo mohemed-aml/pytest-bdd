@@ -25,9 +25,7 @@ export class Search {
 
 export function exec_command(com: string){
 	output.append(com);
-	output.show();
 	var exec = require('child_process').exec;
-
 	exec(com, function(error: string, stdout: string, stderr: string) {
 	// command output is in stdout
 	output.append(stdout);
@@ -98,6 +96,7 @@ function run_or_debug(test_path: string, debug: boolean){
 		// term.sendText('cd ' + root );
 		term.sendText(pytest_com +'"'+ test_path + '"');
 		term.show();
+		vscode.commands.executeCommand("workbench.action.terminal.scrollToBottom");
 	}
 }
 
@@ -198,6 +197,9 @@ export function record_matches_step(record: Record, step: string|undefined, find
 		p = step.indexOf('"');
 	}
 
+	if (rec_text.indexOf("succeeded")>=0){
+		var x = 1;
+	}
 	if (rec_text === step){
 		return true;
 	}
@@ -212,9 +214,7 @@ export function get_lines_starting(document: vscode.TextDocument, start_words: A
 	for (i = 0; i<lines_count; i++)
 	{
 		var line = document.lineAt(i).text.trim();
-		if (line === ""){
-			continue;
-		}
+		if (line === ""){continue;}
 
 		var start_word = line.split(spl)[0].trim();
 		if ( start_words.indexOf(start_word) >= 0){
@@ -347,7 +347,18 @@ export function search_step_files_for_decs(): Search{
 				var decs : Array<Record> =
 					get_lines_starting(document, start_words, "(");
 				decs.forEach(element => {
-					element.text = format_decorator(element.text);
+
+					var text = element.text;
+					if(element.text.indexOf(')') < 0){
+						
+						text = text.replace('+', '');
+						text = text.replace('\\', '');
+						text = format_decorator(text);
+						text += format_decorator(document.lineAt(element.line + 1).text);
+					}else{
+						text = format_decorator(element.text);
+					}
+					element.text = text;
 					step_decs.push(element);
 				});
 
@@ -359,11 +370,16 @@ export function search_step_files_for_decs(): Search{
 }
 
 export function format_decorator(text: string): string{
-	return text.replace('@','').replace('(Parser(\'',' ')
-	.replace('(parsers.parse(\'',' ')	.replace('\'))',' ')
-	.replace('(\'',' ')	.replace('\')','')
-	.replace('\\n{table:T}',' ')	.trim();
 
+	return text.trim()
+			.replace('@','')
+			.replace('Parser(',' ')
+			.replace('(\'',' ')
+			.replace('parsers.parse(',' ')
+			.replace('(','')
+     		.replace(/\)/g,'')
+			.replace(/'/g,'')
+			.replace('\\n{table:T}','');
 }
 
 vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {

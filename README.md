@@ -15,7 +15,7 @@
  - ### Test explorer: Check last output by clicking an item (not available for debugging)
   - ### Test explorer: Option to show only BDD scenarios
 
- - ### Find Dbb step decorator references (right click -> Bdd: Find References). Results are shown in test view
+ - ### Find bdd step decorator references (right click -> Bdd: Find References). Results are shown in 'BDD References' view container
 
 ## Requirements
  - ### Python (ms-python.python) addon installed

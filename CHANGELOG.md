@@ -9,11 +9,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Initial release
 
 ## Version 0.1.6
-
 ### New Features
 - Gherkin Autocomplete Snippets Improved
 - Find Bdd decorator References (right click : Bdd: Find References). Results are shown in test view
-
 ### Bug Fixes
 - test names incuding characters [',', '.'] are failing
 - if bdd-output terminal is closed, will not reopen automatically
@@ -21,7 +19,13 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - common tests (no BDD) key combinations (ctr+shift+r/t) 
 
 ## Version 0.1.7
-
-
 ### Bug Fixes
 - Find Bdd decorator References for "And" steps 
+
+## Version 0.1.8
+### New Features
+- Terminal scrolls to bottom while runnning a test
+- Show test path in output window while running a test from test explorer
+- Find bdd decorator References for two-line decorators
+- Redirecting from the feature bdd step to the step definition function for two-line decorators 
+- New view Container "BDD References"

@@ -46,7 +46,7 @@ export class RefItemProvider implements vscode.TreeDataProvider<Reftem> {
 		var childs: Reftem[] = [];
 		if(isUndefined(element)){
 			this.results.forEach(rec => {
-				var item = new Reftem(rec.text, 1, rec, itemTypes.step);
+				var item = new Reftem(rec.text, 2, rec, itemTypes.step);
 				this._items.push(item);
 				childs.push(item);
 			});
@@ -54,11 +54,11 @@ export class RefItemProvider implements vscode.TreeDataProvider<Reftem> {
 			var label = element.record.file.fsPath;
 			var root = vscode.workspace.rootPath?vscode.workspace.rootPath:'';
 			label = label.replace(root, '..');
-			label = label.replace('..\\uctest\\features', '..');
+			label = "Path: " + label.replace('..\\uctest\\features', '..');
 			var feature = label.split('\\').reverse()[0]
 			var item = new Reftem(label.replace(feature, ''), 0, element.record, itemTypes.relPath);
 			childs.push(item);
-			item = new Reftem(feature, 0, element.record, itemTypes.relPath);
+			item = new Reftem("File: " + feature, 0, element.record, itemTypes.relPath);
 			childs.push(item);
 		}
 		return Promise.resolve(childs);
