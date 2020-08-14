@@ -29,3 +29,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Find bdd decorator References for two-line decorators
 - Redirecting from the feature bdd step to the step definition function for two-line decorators 
 - New view Container "BDD References"
+
+## Version 0.1.9
+### New Features
+- Support all pytest-bdd parsers

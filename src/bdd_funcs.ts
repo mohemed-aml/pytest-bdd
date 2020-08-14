@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import {isUndefined} from 'util';
+import {isUndefined, isNull} from 'util';
 import {testProv} from './extension';
 import { off } from 'process';
 
@@ -134,6 +134,43 @@ export function format_test_path(path: string): string{
 					   .replace('c:/', 'C:/');
 }
 
+export function format_decorator(text: string): string{
+	var reg = text.match(/\([ |r]*['|"].*['|"][ ]*\)/);
+	if(isNull(reg)){ return '';}
+	var body =  reg[0];
+	body = body.replace(/\([ |r]*['|"]/, '');
+	body = body.replace(/['|"][ ]*\)/, '');
+	body = body.replace(/\\n[ ]*{.*:T}/, '');
+	body = body.replace(/['|"][ ]*'/, '');
+
+	reg = text.match(/@[a-z]*\(/);
+	if(isNull(reg)){return '';}
+	var keyw = reg[0].replace('@', '').replace('(', '').trim();
+
+	var result =  keyw + ' ' + body;
+	return result;
+}
+
+export function record_matches_step(record: Record, step: string|undefined, findDecorator=false): Boolean
+{
+	step = step?.toLowerCase();
+	var rec_text = record.text.toLowerCase();
+	if ( isUndefined(step) ||  isUndefined(rec_text)){ return false;}
+
+	if ( step.indexOf('and') === 0){
+		var sb = rec_text.split(' ')[0];
+		step = step.replace('and', sb);
+	}
+	// step = step.replace(/["'<][\w-_?+.><\\]+["'>]/g, '_');
+	// rec_text = rec_text.replace(/[{<(][\w-_?+.><\\]+[})>]/g, '_');
+	step = step.replace(/["'<][^ ]+["'>]/g, '_');
+	rec_text = rec_text.replace(/[{<(][^ ]+[})>]/g, '_');
+	if (rec_text === step){
+		return true;
+	}
+  	return false;
+}
+
 export function get_completions(search: Search, starting: string): vscode.CompletionItem[] {
 	var compls: Array<vscode.CompletionItem> = [];
 	search.step_decs.forEach(element => {
@@ -167,43 +204,6 @@ export function get_completions(search: Search, starting: string): vscode.Comple
 	});
 	// return all completion items as array
 	return compls;
-}
-
-export function record_matches_step(record: Record, step: string|undefined, findDecorator=false): Boolean
-{
-	step = step?.toLowerCase();
-	var rec_text = record.text.toLowerCase();
-	if ( isUndefined(step) ){
-		step = '';
-	}
-	if ( step.indexOf('and') === 0){
-		var sb = rec_text.split(' ')[0];
-		step = step.replace('and', sb);
-	}
-
-	var p = rec_text.indexOf('{');
-	while(p >= 0){
-		var p2 = rec_text.indexOf('}', p + 1);
-		var sb = rec_text.substring(p, p2 + 1);
-		rec_text = rec_text.replace(sb, '__');
-		p = rec_text.indexOf('{');
-	}
-
-	var p = step.indexOf('"');
-	while(p >= 0){
-		var p2 = step.indexOf('"', p + 1);
-		var sb = step.substring(p, p2 + 1);
-		step = step.replace(sb, '__');
-		p = step.indexOf('"');
-	}
-
-	if (rec_text.indexOf("succeeded")>=0){
-		var x = 1;
-	}
-	if (rec_text === step){
-		return true;
-	}
-  	return false;
 }
 
 export function get_lines_starting(document: vscode.TextDocument, start_words: Array<string>, spl: string): Record[]
@@ -342,19 +342,19 @@ export function search_step_files_for_decs(): Search{
 			if (step_files.indexOf(file) < 0 ){
 				step_files.push(file);
 			}
-			vscode.workspace.openTextDocument(file).then((document) => {
+			vscode.workspace.openTextDocument(file).then((doc) => {
 				var start_words = ['@given', '@when', '@then'];
 				var decs : Array<Record> =
-					get_lines_starting(document, start_words, "(");
+					get_lines_starting(doc, start_words, "(");
 				decs.forEach(element => {
 
 					var text = element.text;
 					if(element.text.indexOf(')') < 0){
 						
-						text = text.replace('+', '');
-						text = text.replace('\\', '');
-						text = format_decorator(text);
-						text += format_decorator(document.lineAt(element.line + 1).text);
+					text = text.replace('+', '');
+					text = text.replace('\\', '');
+					text += doc.lineAt(element.line + 1).text;
+					text = format_decorator(text);
 					}else{
 						text = format_decorator(element.text);
 					}
@@ -369,19 +369,6 @@ export function search_step_files_for_decs(): Search{
 	return new Search(step_decs, step_files);
 }
 
-export function format_decorator(text: string): string{
-
-	return text.trim()
-			.replace('@','')
-			.replace('Parser(',' ')
-			.replace('(\'',' ')
-			.replace('parsers.parse(',' ')
-			.replace('(','')
-     		.replace(/\)/g,'')
-			.replace(/'/g,'')
-			.replace('\\n{table:T}','');
-}
-
 vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
 	if ((document.languageId === "feature"
 		|| (document.languageId === "python" && document.fileName.indexOf('step_defs')>=0) )
@@ -389,4 +376,5 @@ vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {
 			vscode.commands.executeCommand('bdd.search_for_steps');
     }
 });
+
 

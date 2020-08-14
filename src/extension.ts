@@ -24,6 +24,7 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.search_for_steps', () => {
 		searchDecs = bdd_funcs.search_step_files_for_decs();
 	});
+	
 	vscode.commands.registerCommand('bdd.go2def', () => {
 		bdd_funcs.go_to_step_definition(searchDecs.step_decs);
 	});
@@ -47,8 +48,8 @@ export function activate(context: vscode.ExtensionContext) {
 				
 				text = text.replace('+', '');
 				text = text.replace('\\', '');
+				text += doc.lineAt(line + 1).text;
 				text = bdd_funcs.format_decorator(text);
-				text += bdd_funcs.format_decorator(doc.lineAt(line + 1).text);
 			}else{
 				text = bdd_funcs.format_decorator(text);
 			}

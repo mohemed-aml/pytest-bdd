@@ -5,7 +5,7 @@
 ## Features
  - ### Syntax Highlighting for feature files
  - ### Auto Completions for BDD steps while editing a feature file
- - ### Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down (available for simple string steps, steps using custom "Parser" and steps using "parsers.parse")
+ - ### Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down
  - ### Run any bdd scenario directly from the feature file by clicking ctr+shift+r (also available with no bdd tests)
  - ### Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)
 
@@ -13,7 +13,7 @@
  - ### Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios
  - ### Test explorer: Redirect from the test explorer item to the file
  - ### Test explorer: Check last output by clicking an item (not available for debugging)
-  - ### Test explorer: Option to show only BDD scenarios
+ - ### Test explorer: Option to show only BDD scenarios
 
  - ### Find bdd step decorator references (right click -> Bdd: Find References). Results are shown in 'BDD References' view container
 
