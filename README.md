@@ -2,7 +2,7 @@
 
 ### pytest-bdd extension
 
-![Demo](https://gitlab.com/vtenentes/pytest-bdd.git/media/demo.gif?raw=true)
+![Demo](./media/demo.gif?raw=true)
 
 ## Features
  - ### Syntax Highlighting for feature files
