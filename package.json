@@ -174,7 +174,7 @@
 			},
 			{
 				"command": "bdd.onlyBdd",
-				"title": "Bdd: Switch BDD Filter",
+				"title": "BDD -> Switch BDD Filter",
 				"icon": {
 				  "light": "resources/light/bdd_str.svg",
 				  "dark": "resources/dark/bdd_str.svg"
@@ -182,11 +182,23 @@
 			},
 			{
 				"command": "bdd.search_for_steps",
-				"title": "Bdd: Refresh BDD Step Completions"
+				"title": "BDD -> Refresh BDD Step Completions"
 			},
 			{
 				"command": "bdd.find_references",
-				"title": "Bdd: Find References"
+				"title": "BDD -> Find References"
+			},
+			{
+				"command": "bdd.run_scenario",
+				"title": "BDD -> Run Scenario"
+			},
+			{
+				"command": "bdd.go2def",
+				"title": "BDD -> Step Definition"
+			},
+			{
+				"command": "bdd.debug_scenario",
+				"title": "BDD -> Debug Scenario"
 			}
 			
 		],
@@ -195,7 +207,23 @@
 				"when": "resourceLangId == python",
 				"command": "bdd.find_references",
 				"group": "BDD"
-		  }],
+		  },
+		  {
+				"when": "resourceLangId == feature",
+				"command": "bdd.run_scenario",
+				"group": "BDD"
+		  },
+		  {
+				"when": "resourceLangId == feature",
+				"command": "bdd.debug_scenario",
+				"group": "BDD"
+		  },
+		  {
+				"when": "resourceLangId == feature",
+				"command": "bdd.go2def",
+				"group": "BDD"
+		  }
+		  ],
 			"commandPalette": [
 				{
 					"command": "bdd.runItem",

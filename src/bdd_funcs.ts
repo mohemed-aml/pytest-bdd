@@ -33,6 +33,54 @@ export function exec_command(com: string){
 	});
 }
 
+export function find_references(){
+	return search_feature_files_for_refs().then( (recs)=>{
+		var line = vscode.window.activeTextEditor?.selection.active.line;
+		if ( isUndefined(line)) {return;}
+		var doc = vscode.window.activeTextEditor?.document;
+		if ( isUndefined(doc)) {return;}
+		var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
+
+		var text = dec;
+		if ( isUndefined(text)) {return;}
+		if(text.indexOf(')') < 0){
+			
+			text = text.replace('+', '');
+			text = text.replace('\\', '');
+			text += doc.lineAt(line + 1).text;
+			text = format_decorator(text);
+		}else{
+			text = format_decorator(text);
+		}
+		dec = text;
+
+		dec.replace('{', "\"").replace('}', "\"");
+
+		var rec_from_dec = new Record();
+		rec_from_dec.text = dec;
+
+		var results: Record[] = [];
+		recs.forEach(rec =>{
+			if(record_matches_step(rec_from_dec, rec.text))
+			{
+				results.push(rec);
+			}
+		});
+		
+		// var commands = 	vscode.commands.getCommands().then(coms =>{
+		// 	var wcomms = [];
+		// 	coms.forEach( c=>{
+		// 		if (c.indexOf('editor')>=0){
+		// 			wcomms.push(c);
+		// 		}
+		// 	});	
+
+		// "workbench.actions.treeView.pytest.refresh"
+		vscode.commands.executeCommand("workbench.view.extension.bdd_references_container");
+		return results;
+	});
+}
+
 export function debug_scenario(){
 	run_scenario(true);
 }

@@ -24,7 +24,6 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.search_for_steps', () => {
 		searchDecs = bdd_funcs.search_step_files_for_decs();
 	});
-	
 	vscode.commands.registerCommand('bdd.go2def', () => {
 		bdd_funcs.go_to_step_definition(searchDecs.step_decs);
 	});
@@ -35,55 +34,11 @@ export function activate(context: vscode.ExtensionContext) {
 		bdd_funcs.debug_scenario();
 	});
 	vscode.commands.registerCommand('bdd.find_references', () => {
-		bdd_funcs.search_feature_files_for_refs().then( (recs)=>{
-			var line = vscode.window.activeTextEditor?.selection.active.line;
-			if ( isUndefined(line)) {return;}
-			var doc = vscode.window.activeTextEditor?.document;
-			if ( isUndefined(doc)) {return;}
-			var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
-
-	 		var text = dec;
-			if ( isUndefined(text)) {return;}
-			if(text.indexOf(')') < 0){
-				
-				text = text.replace('+', '');
-				text = text.replace('\\', '');
-				text += doc.lineAt(line + 1).text;
-				text = bdd_funcs.format_decorator(text);
-			}else{
-				text = bdd_funcs.format_decorator(text);
-			}
-			dec = text;
-
-			dec.replace('{', "\"").replace('}', "\"");
-	
-			var rec_from_dec = new bdd_funcs.Record();
-			rec_from_dec.text = dec;
-
-			var results: bdd_funcs.Record[] = [];
-			recs.forEach(rec =>{
-				if(bdd_funcs.record_matches_step(rec_from_dec, rec.text))
-				{
-					results.push(rec);
-				}
-			});
+		bdd_funcs.find_references().then( results =>{
 			init_refs_explorer();
-			refsProv.results = results;
-			
-			// var commands = 	vscode.commands.getCommands().then(coms =>{
-			// 	var wcomms = [];
-			// 	coms.forEach( c=>{
-			// 		if (c.startsWith('workbench.vie')){
-			// 			wcomms.push(c);
-			// 		}
-			// 	});	
-			
-			// });
-
-			vscode.commands.executeCommand("workbench.view.extension.bdd_references_container");
-
-			
+			if (!isUndefined(results)){refsProv.results = results;}
 		});
+		
 	});
 	
 	// Completions Provider

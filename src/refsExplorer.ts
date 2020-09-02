@@ -55,7 +55,7 @@ export class RefItemProvider implements vscode.TreeDataProvider<Reftem> {
 			var root = vscode.workspace.rootPath?vscode.workspace.rootPath:'';
 			label = label.replace(root, '..');
 			label = "Path: " + label.replace('..\\uctest\\features', '..');
-			var feature = label.split('\\').reverse()[0]
+			var feature = label.split('\\').reverse()[0];
 			var item = new Reftem(label.replace(feature, ''), 0, element.record, itemTypes.relPath);
 			childs.push(item);
 			item = new Reftem("File: " + feature, 0, element.record, itemTypes.relPath);
