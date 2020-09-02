@@ -2,6 +2,8 @@
 
 ### pytest-bdd extension
 
+![Demo](./media/demo.gif?raw=true)
+
 ## Features
  - ### Syntax Highlighting for feature files
  - ### Auto Completions for BDD steps while editing a feature file
