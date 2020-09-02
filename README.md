@@ -12,6 +12,7 @@
  - ### Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)
 
  - ### Integrated Test explorer:
+ ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoExplorer.gif?raw=true)
  - ### Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios
  - ### Test explorer: Redirect from the test explorer item to the file
  - ### Test explorer: Check last output by clicking an item (not available for debugging)
