@@ -30,15 +30,17 @@ export function create_step(){
         var val = param.replace('"', '\{').replace('"', '\}');
         bdd_text = bdd_text.replace(param, val);
     });
-
-    if (bdd_next_line.indexOf('|') >= 0 && parser === "Parser"){
+    
+    if (bdd_next_line.indexOf('|') >= 0 && parser === "Parser") {
         bdd_text += '\\n{table:T}';
     }
 
     bdd_text += '\'))\n';
     bdd_text += 'def step_function(';
+    if (parser === "Parser") {
+        bdd_text += 'session: Session';
+    }
 
-    bdd_text += 'session: Session';
     params?.forEach(param =>{
          bdd_text += ', ' + param.replace(/"/g, "");
     });
