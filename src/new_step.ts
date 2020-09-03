@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { isUndefined } from 'util';
 import * as bdd_funcs from './bdd_funcs';
+import {testProv} from './extension';
 
 export function create_step(){
     var ed = vscode.window.activeTextEditor;
@@ -62,9 +63,9 @@ export function create_step(){
         openLabel: 'Open',
         filters: {'Python files': ['py'],}
     };
-
-    var pattern = "**" + path.replace('/c:/Repos', '') + '*.py';
-    pattern = "**" + pattern.substring(pattern.lastIndexOf('/features'));
+    var rootDir = testProv.get_root_folder()?.uri.path;
+    if(isUndefined(rootDir)){return;}
+    var pattern = "**" + path.replace(rootDir, '') + '*.py';
     vscode.workspace.findFiles(pattern).then( files =>{
         var count = 0;
         var fileUri;
