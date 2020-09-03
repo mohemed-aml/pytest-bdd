@@ -81,7 +81,7 @@ export function create_step(){
                     if(isUndefined(line_count)){return;}
                     var p = new vscode.Position(line_count, 0);
                     tee.insert(p, "\n" + bdd_text);
-                    // bdd_funcs.select_focus_line(te, line_count+1);
+                    bdd_funcs.select_focus_line(te, line_count+1);
                 });
             });
         }else{
@@ -93,7 +93,7 @@ export function create_step(){
                     if(isUndefined(line_count)){return;}
                     var p = new vscode.Position(line_count, 0);
                     tee.insert(p, "\n" + bdd_text);
-
+                    bdd_funcs.select_focus_line(te, line_count+1);
                 });
             });
         });

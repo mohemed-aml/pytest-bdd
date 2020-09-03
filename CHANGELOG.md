@@ -41,3 +41,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## Version 0.2.1
 ### New Features
 - Create Step Definition  
+
+## Version 0.2.2
+### Bug Fixes
+- minor fixes regarding file structure
+
+
