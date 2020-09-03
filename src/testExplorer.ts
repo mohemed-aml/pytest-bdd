@@ -387,7 +387,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var opt = {
 			name: "Python: pytest",
 			type: "python",
-			console: "integratedTerminal",
+			console: "internalConsole",
 			justmycode: false,
 			noDebug:!debug,
 			request: "launch",

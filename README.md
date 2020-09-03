@@ -27,15 +27,16 @@
  - ### Disable any "gherkin", "cucumber" related addons
 
  - ### BDD tests should follow this structure:
-        template\
-            features\
-                    my_feature_1.feature
-                    my_feature_2.feature
-            step_defs\
-                    my_steps_1_steps.py (must end with '_steps.py')
-                    my_steps_2_steps.py
-            test_run_my_features.py (must start with 'test_' and to include the features, scenarios("./features/"))
-            __init__.py
+        rootdir\
+                example1\
+                        features\
+                                my_feature_1.feature
+                                my_feature_2.feature
+                        step_defs\
+                                my_steps_1_steps.py (must end with '_steps.py')
+                                my_steps_2_steps.py
+                        test_run_my_features.py (must start with 'test_' and to include the features, scenarios("./features/"))
+                        __init__.py
 
  - ### Restart vscode after installing this extension
  - ### The extension is activated when a feature or python file is opened

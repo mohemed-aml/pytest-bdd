@@ -106,12 +106,25 @@ export function run_scenario(debug=false){
 		
 		if (isUndefined(filename)){return;}
 		var sub_dir = filename.split('/')[filename.split('/').length-3];
-		sub_dir = '**/features/**/' + sub_dir + '/test_*.py';
+		sub_dir = '**/' + sub_dir + '/test_*.py';
 		vscode.workspace.findFiles(sub_dir).then((files, ) => {
 			files.forEach((file) => {
 				// TODO Check which is the correct file
-				var comm = file.fsPath + '::test_' + step_str ;
-				run_or_debug(comm, debug);
+				var doc = get_doc_from_path(file.path);
+				
+				doc.then(td =>{
+					const text = td.getText();
+					var feature_name = filename?.split('/')[filename?.split('/').length-1];
+					if(isUndefined(feature_name)){return;}
+					if((text.indexOf('./features/')>=0 && text.indexOf('scenarios')>=0)
+						|| text.indexOf(feature_name)>=0 ){
+
+					}
+					var comm = file.fsPath + '::test_' + step_str ;
+					run_or_debug(comm, debug);
+				});
+			
+
 			});
 		});
 		return;
@@ -209,8 +222,7 @@ export function record_matches_step(record: Record, step: string|undefined, find
 		var sb = rec_text.split(' ')[0];
 		step = step.replace('and', sb);
 	}
-	// step = step.replace(/["'<][\w-_?+.><\\]+["'>]/g, '_');
-	// rec_text = rec_text.replace(/[{<(][\w-_?+.><\\]+[})>]/g, '_');
+
 	step = step.replace(/["'<][^ ]+["'>]/g, '_');
 	rec_text = rec_text.replace(/[{<(][^ ]+[})>]/g, '_');
 	if (rec_text === step){
