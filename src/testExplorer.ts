@@ -350,7 +350,8 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		}while( comm.indexOf('\\') >=0);
 		var root = vscode.workspace.rootPath;
 		
-		bdd_funcs.output.append("\n==================  TEST STARTED  ==================\n");
+		const start_label = "\n<==================  Test Started  ==================>\n";
+		bdd_funcs.output.append(start_label);
 		bdd_funcs.output.append(test_path);
 		comm = 'cd ' + root + ' &' + comm;
 
@@ -358,9 +359,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
 			// command output is in stdout
-			bdd_funcs.output.append(stdout);
+			const end_label = "";  //"<======================== END =======================>";
+			bdd_funcs.output.append(stdout + end_label);
 			bdd_funcs.output.show();
-			tree.outputs.set(test_path, stdout);
+			
+			tree.outputs.set(test_path, start_label + test_path + "\n" + stdout + end_label);
 			tree.results.set(test_path, itemTypes.scenario);
 			if(stdout.indexOf('passed') >= 0){tree.results.set(test_path, itemTypes.passedScenario);}
 			if(stdout.indexOf('skipped') >= 0){tree.results.set(test_path, itemTypes.skippedScenario);}

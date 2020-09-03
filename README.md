@@ -20,6 +20,8 @@
 
  - ### Find bdd step decorator references (right click -> Bdd: Find References). Results are shown in 'BDD References' view container
 
+ - ### Create Step Definition
+  ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoCreateStepDef.gif?raw=true) 
 ## Requirements
  - ### Python (ms-python.python) addon installed
  - ### Disable any "gherkin", "cucumber" related addons

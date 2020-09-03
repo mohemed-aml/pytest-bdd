@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"icon":"resources/main.png",
 	"repository": { "type": "git", "url": "https://gitlab.com/vtenentes/pytest-bdd.git" },
 	"engines": {
@@ -199,6 +199,10 @@
 			{
 				"command": "bdd.debug_scenario",
 				"title": "BDD -> Debug Scenario"
+			},
+			{
+				"command": "bdd.create_step",
+				"title": "BDD -> Create Step"
 			}
 			
 		],
@@ -221,6 +225,11 @@
 		  {
 				"when": "resourceLangId == feature",
 				"command": "bdd.go2def",
+				"group": "BDD"
+		  },
+		  {
+				"when": "resourceLangId == feature",
+				"command": "bdd.create_step",
 				"group": "BDD"
 		  }
 		  ],
@@ -282,6 +291,16 @@
 				}
   
 			]
+		},
+		"configuration": {
+			"title": "PytestBdd",
+			"properties": {
+				"PytestBdd.parser": {
+				"type": ["string"],
+				"default": "Parser",
+				"description": "Specifies the pytest-bdd step parameter parser. [\"parse\", \"cfparse\", \"re\"]"
+				}
+			}
 		}
 
 	}

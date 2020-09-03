@@ -7,6 +7,7 @@ import { legend, DocumentSemanticTokensProvider } from './scemanticToken';
 import { TestItemProvider} from './testExplorer';
 import { RefItemProvider} from './RefsExplorer';
 import * as bdd_funcs from './bdd_funcs';
+import {create_step} from './new_step';
 import { isUndefined } from 'util';
 import { pseudoRandomBytes } from 'crypto';
 
@@ -40,7 +41,9 @@ export function activate(context: vscode.ExtensionContext) {
 		});
 		
 	});
-	
+	vscode.commands.registerCommand('bdd.create_step', () => {
+		create_step();
+	});
 	// Completions Provider
 	const complsProv =vscode.languages.registerCompletionItemProvider('feature', {
 		provideCompletionItems(document: vscode.TextDocument, position: vscode.Position,

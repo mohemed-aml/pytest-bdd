@@ -37,3 +37,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## Version 0.2.0
 ### New Features
 - BDD Commands "run scenario", "debug scenario", "go to step definition" added to right click menu
+
+## Version 0.2.1
+### New Features
+- Create Step Definition  
