@@ -1,18 +1,19 @@
-## PYTEST-BDD UNOFFICIAL README
+<h1>
+ PYTEST-BDD UNOFFICIAL README
 
-### pytest-bdd extension
+ pytest-bdd extension
+</h1>
 
-![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demo.gif?raw=true)
 
 ## Features
  - ### Syntax Highlighting for feature files
  - ### Auto Completions for BDD steps while editing a feature file
  - ### Redirecting from the feature bdd step to the step definition function by clicking ctr+shift+down
  - ### Run any bdd scenario directly from the feature file by clicking ctr+shift+r (also available with no bdd tests)
- - ### Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)
+ - ### Debug any scenario directly from the feature file by clicking ctr+shift+t (also available with no bdd tests)![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demo.gif?raw=true)
 
- - ### Integrated Test explorer:
- ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoExplorer.gif?raw=true)
+
+ - ### Integrated Test explorer: ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoExplorer.gif?raw=true)
  - ### Test explorer: Run/Debug tests by selecting folders, python test files, feature files or single scenarios
  - ### Test explorer: Redirect from the test explorer item to the file
  - ### Test explorer: Check last output by clicking an item (not available for debugging)
@@ -20,8 +21,7 @@
 
  - ### Find bdd step decorator references (right click -> Bdd: Find References). Results are shown in 'BDD References' view container
 
- - ### Create Step Definition
-  ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoCreateStepDef.gif?raw=true) 
+ - ### Create Step Definition  ![Demo](https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoCreateStepDef.gif?raw=true) 
 ## Requirements
  - ### Python (ms-python.python) addon installed
  - ### Disable any "gherkin", "cucumber" related addons
@@ -46,9 +46,6 @@
             "enabled": true, // enable for all themes
         },
 
-## Known Issues
-
- - ### A lot of bugs
 
 ## Themes tested
  - ### Darcula Pycharm with Light GUI
