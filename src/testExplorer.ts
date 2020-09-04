@@ -492,7 +492,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private tree_change = this.onDidChangeTreeData(item => {
 	});
 
-	private get_root_folder() {
+	public get_root_folder() {
 		if (isUndefined(vscode.workspace.rootPath)) {return;}
 		var uri = vscode.Uri.file(vscode.workspace.rootPath);
 		return vscode.workspace.getWorkspaceFolder(uri);
