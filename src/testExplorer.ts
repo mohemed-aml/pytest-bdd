@@ -17,7 +17,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private action = actionTypes.idle;
 	private results = new Map();
 	private current_item: TestItem | undefined;
-	private replacements = new Map();
+	public replacements = new Map();
 	private outputs = new Map();
 	private running_scenarios: TestItem[] = [];
 	private scenarios_to_run: TestItem[] = [];
@@ -30,12 +30,16 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private onActiveEditorChanged(): void {
 	}
 
+	public state_is_idle(){
+		return this.action === actionTypes.idle
+	}
+
 	getParent(element: TestItem){
 		return element;
 	}
 
 	refresh(){
-		if(this.action === actionTypes.idle){
+		if(this.state_is_idle()){
 			this.scenarios_to_run =[];
 			this.running_scenarios =[];
 			this.results.clear();
@@ -51,6 +55,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public switch_bdd_filter(){
+		if(!this.state_is_idle()){return;}
 		this.only_bdd = !this.only_bdd;
 		this._onDidChangeTreeData.fire(this._items[0]);
 		this.view?.reveal(this._items[0], {select:true, focus:true, expand: false});
@@ -228,7 +233,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				)
 				{
 					const label = file.path.replace(element.fpath,'').split('/')[1];
-					const collaps = this.action === actionTypes.idle?1:2;
+					const collaps = this.state_is_idle()?1:2;
 					var type = RegExp(/.*\.py/).test(label)?itemTypes.python: itemTypes.folder;
 					var ti = new TestItem(label, type, collaps);
 					if (labels.indexOf(ti.label) < 0 && !isUndefined(label))
@@ -293,11 +298,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public run_explorer_test(item: TestItem){
+		if(!this.state_is_idle()){return;}
 		this.process_explorer_tests_one_by_one(item, false);
 	}
 
 	public debug_explorer_test(item: TestItem){
-		if(this.action !== actionTypes.idle){return;}
+		if(!this.state_is_idle()){return;}
 		this.process_explorer_tests_one_by_one(item, true);
 	}
 

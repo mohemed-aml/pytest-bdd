@@ -41,6 +41,9 @@ export function activate(context: vscode.ExtensionContext) {
 		});
 		
 	});
+    vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
+		init_test_explorer();
+	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
 	});
@@ -62,22 +65,16 @@ export function activate(context: vscode.ExtensionContext) {
 		{ language: 'feature', scheme: 'file'}, new DocumentSemanticTokensProvider(), legend);
 	context.subscriptions.push(scemProv);
 
-	// Test Explorer	
-	vscode.window.registerTreeDataProvider('pytest', testProv);
-	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
-	init_test_explorer(testProv);
-
+	init_test_explorer();
 
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
 	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
-
-	
 }
 
 function init_refs_explorer(){
 	refsProv.coms.forEach(element => { element.dispose();});
 	// References Explorer	
-	refsProv.view?.dispose();
+	// refsProv.view?.dispose();
 	
 	refsProv = new RefItemProvider();
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
@@ -90,8 +87,14 @@ function init_refs_explorer(){
 
 }
 
-function init_test_explorer(testProv: TestItemProvider){
+function init_test_explorer(){
+	if(!testProv.state_is_idle()){return;}
 	testProv.coms.forEach(element => { element.dispose();});
+	testProv.view?.dispose();
+	testProv = new TestItemProvider();
+	// Test Explorer	
+	testProv.coms.push(vscode.window.registerTreeDataProvider('pytest', testProv));
+	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
 
 	// Test Explorer TreeView Commands
 	testProv.coms.push(vscode.commands.registerCommand('bdd.runItem', (item) => {
@@ -102,9 +105,6 @@ function init_test_explorer(testProv: TestItemProvider){
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.go2source', (item) => {
 		testProv.go_to_source(item);
-	}));
-	testProv.coms.push(vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
-		testProv.refresh();
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.stopDebuging', () => {
 		testProv.stopDebuging();
