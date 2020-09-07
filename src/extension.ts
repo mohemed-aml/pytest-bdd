@@ -10,6 +10,7 @@ import * as bdd_funcs from './bdd_funcs';
 import {create_step} from './new_step';
 import { isUndefined } from 'util';
 import { pseudoRandomBytes } from 'crypto';
+import { waitfor_discoverTests} from './testExplorer_v2';
 
 
 var searchDecs: bdd_funcs.Search;
@@ -39,7 +40,6 @@ export function activate(context: vscode.ExtensionContext) {
 			init_refs_explorer();
 			if (!isUndefined(results)){refsProv.results = results;}
 		});
-		
 	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
@@ -71,7 +71,7 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
 	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
 
-	
+	waitfor_discoverTests();
 }
 
 function init_refs_explorer(){
