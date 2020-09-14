@@ -63,9 +63,9 @@ export function create_step(){
         openLabel: 'Open',
         filters: {'Python files': ['py'],}
     };
-    var rootDir = testProv.get_root_folder()?.uri.path;
+    var rootDir = vscode.workspace.rootPath?.replace(/\\/g, '/');
     if(isUndefined(rootDir)){return;}
-    var pattern = "**" + path.replace(rootDir, '') + '*.py';
+    var pattern = "**" + path.replace(rootDir, '').replace(/\/\//g, '/') + '*.py';
     vscode.workspace.findFiles(pattern).then( files =>{
         var count = 0;
         var fileUri;
