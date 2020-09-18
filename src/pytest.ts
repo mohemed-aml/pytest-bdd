@@ -1,10 +1,11 @@
 import { isNull, isUndefined} from "util";
 import * as lib from './mylib';
 import { dir } from 'console';
-
+import { resolve } from "path";
+import * as vscode from 'vscode';
 
 export function collect_test_list(path: string|undefined|null): string[] {
-    if(isUndefined(path) || isNull(path)){ return [];}
+    if(path ===undefined || path === null){ return [];}
     var text = collect_tests(path);
     var regs = text.match(/<Function\s[\w|\[|\]]*>/g);
     var tests: string[] = [];
@@ -14,10 +15,29 @@ export function collect_test_list(path: string|undefined|null): string[] {
     return tests;
 }
 
+export function collect_test_list_async(path: string|undefined|null): Thenable<string[]> {
+    if(path ===undefined || path === null){ return Promise.resolve([]);}
+    return collect_tests_async(path).then(text=>{
+        var regs = text.match(/<Function\s[\w|\[|\]]*>/g);
+        var tests: string[] = [];
+        regs?.forEach(reg => {
+            tests.push(reg.replace(/<Function\s/,'').replace('>', ''));
+        });
+        return tests;
+    });
+
+}
+
 export function collect_tests(path: string): string {
-    var com = "pytest --collect-only " + path;
+    var com = "pytest --collect-only  --continue-on-collection-errors " + path;
     var text = lib.exec_command_sync(com);
     return text;
+}
+
+export function collect_tests_async(path: string): Thenable<string> {
+    var com = "pytest --collect-only  --continue-on-collection-errors " + path;
+    var text ='';
+    return lib.exec_com_async(com);
 }
 
 export function scenarios_in_feature_dir(path: string): Scenario[]{
@@ -43,7 +63,7 @@ export function scenarios_in_feature(path: string|null): Scenario[]{
         var scen = new Scenario(line, label, path);
         scens.push(scen);
     });
-    return scens;
+    return scens.sort((a,b)=> (a.label > b.label)?1:(b.label> a.label)?-1:0);
 }
 
 export function scenarios_in_python(path: string|undefined): Scenario[] {
@@ -74,7 +94,7 @@ export function features_in_python(path: string|undefined): Feature[] {
         });
         
     });
-    return features;
+    return features.sort((a,b)=> (a.name > b.name)?1:(b.name> a.name)?-1:0);
 }
 
 export function feature_dirs_in_python(path: string|undefined): string[] {
@@ -179,6 +199,7 @@ export function is_any_python_test_in_subdirs(paths: string[]): boolean{
 }
 
 export function test_function(){
+
     // var root = vscode.workspace.rootPath;
     // var aaa = collect_test_list(root);
     var paths = ['C:/Users/vtenente/Downloads/bdd_tests/'];
@@ -203,13 +224,15 @@ export function test_function(){
     // var xxx11 = dirs_and_pythons_in_dir(pd);
     // var xxx12 = is_any_feature_in_subdirs([pd]);
     // var xxx13 = is_any_python_in_subdirs([fd]);
-    
+    // var xxx14 = collect_tests_async(root).then(x=>{
+    //     var y = 1;
+    // });
     // console.log(xx4);
     // console.log(xx5);
 
 }
 
-class Duplicate {
+export class Duplicate {
         constructor(
         public testName: string,
         public scenarioName: string,

@@ -46,4 +46,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ### Bug Fixes
 - minor fixes regarding file structure
 
+## Version 0.2.3
+### New Features
+- Test Explorer redesigned
+- Delete Pytest Cache Command 
+
 

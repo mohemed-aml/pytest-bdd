@@ -60,7 +60,8 @@ export async function exec_com_async(com: string) {
         const { stdout, stderr } = await exec(com);
         return stdout;
     }catch (err){
-        console.error(err);
+        // console.error(err);
+        return err.stdout;
     };
 };
 

@@ -99,7 +99,7 @@ export function run_scenario(debug=false){
 	} while( line_num >=0 && step?.text.indexOf('Scenario') < 0);
 	// Go to step definition
 
-	if (step?.text.indexOf('Scenario') >= 0){
+	if (step?.text.indexOf(':') >= 0 && step?.text.startsWith('Scenario')){
 		var step_str = step.text.replace('Scenario:', '').trim();
 		step_str = format_test_name(step_str);
 
@@ -426,6 +426,15 @@ export function search_step_files_for_decs(): Search{
 	});
 
 	return new Search(step_decs, step_files);
+}
+
+export function delete_pytest_cache(){
+	return new Promise((resolve, reject) => {
+		var term = vscode.window.createTerminal('Delete Pytest Cche');
+		term.sendText("Get-ChildItem -Filter '*.pyc' -Force -Recurse | Remove-Item -Force");
+		resolve();
+	});
+
 }
 
 vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {

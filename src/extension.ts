@@ -43,6 +43,9 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
 	});
+	vscode.commands.registerCommand('bdd.delete_pytest_cache', () => {
+		bdd_funcs.delete_pytest_cache();
+	});
 	// Completions Provider
 	const complsProv =vscode.languages.registerCompletionItemProvider('feature', {
 		provideCompletionItems(document: vscode.TextDocument, position: vscode.Position,
@@ -72,6 +75,7 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
 	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
 	
+	test_function();
 }
 
 function init_refs_explorer(){
@@ -93,7 +97,8 @@ function init_refs_explorer(){
 function init_test_explorer(testProv: TestItemProvider){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
-
+	testProv.coollected_tests = '';
+	testProv.collect_all_tests_async();
 	vscode.window.registerTreeDataProvider('pytest', testProv);
 	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
 
