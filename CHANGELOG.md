@@ -52,3 +52,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Delete Pytest Cache Command 
 
 
+## Version 0.2.4
+###  Bug Fixes
+- Scenario Outline Highlighting using <> notation
+
+
+
