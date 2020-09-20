@@ -57,7 +57,7 @@
         "name": "support.function.builtin.python"
       },
       "examples-keywords": {
-        "match": "<.*>",
+        "match": "<[a-zA-Z0-9_-]*>",
         "name": "support.function.builtin.python"
       },
       "keywords": {

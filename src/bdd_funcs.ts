@@ -5,7 +5,7 @@ import { off } from 'process';
 
 export var output = vscode.window.createOutputChannel('bdd-output (run)');
 export var term = vscode.window.createTerminal('bdd-output');
-export var pytest_com = 'pytest --cache-clear -q ';
+export var pytest_com = 'pytest -q ';
 export const log_file: string = "pytest_bdd_logs.log";
 
 export class Record {
@@ -99,10 +99,10 @@ export function run_scenario(debug=false){
 	} while( line_num >=0 && step?.text.indexOf('Scenario') < 0);
 	// Go to step definition
 
-	if (step?.text.indexOf('Scenario') >= 0){
-		var label = step.text.replace('Scenario:', '')
-					   .replace('Scenario Outline:', '').trim();
-		var step_str = format_test_name(label);
+	if (step?.text.indexOf(':') >= 0 && step?.text.startsWith('Scenario')){
+		var step_str = step.text.replace('Scenario:', '').trim();
+		step_str = format_test_name(step_str);
+
 		
 		if (isUndefined(filename)){return;}
 		var sub_dir = filename.split('/')[filename.split('/').length-3];
@@ -155,7 +155,7 @@ function run_or_debug(test_path: string, debug: boolean){
 	var root = vscode.workspace.rootPath;
 	test_path = format_test_path(test_path);
 	if(debug){
-		testProv.debug_test(test_path, true);
+		testProv.debug_test(test_path);
 	}else{
 		// term.sendText('cd ' + root );
 		term.sendText(pytest_com +'"'+ test_path + '"');
@@ -358,7 +358,6 @@ export function select_focus_line(doc: vscode.TextEditor, line: number, type=3)
 	doc.revealRange(range, type);
 }
 
-
 export function search_feature_files_for_refs(): Thenable<Record[]>{
 
 
@@ -430,6 +429,15 @@ export function search_step_files_for_decs(): Search{
 	});
 
 	return new Search(step_decs, step_files);
+}
+
+export function delete_pytest_cache(){
+	return new Promise((resolve, reject) => {
+		var term = vscode.window.createTerminal('Delete Pytest Cche');
+		term.sendText("Get-ChildItem -Filter '*.pyc' -Force -Recurse | Remove-Item -Force");
+		resolve();
+	});
+
 }
 
 vscode.workspace.onDidSaveTextDocument((document: vscode.TextDocument) => {

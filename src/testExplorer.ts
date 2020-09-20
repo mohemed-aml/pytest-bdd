@@ -2,29 +2,33 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as glob from 'glob';
-import { isUndefined } from 'util';
+import { isUndefined, isNull, TextDecoder } from 'util';
 import { promises } from 'dns';
 import * as bdd_funcs from './bdd_funcs';
-import { parse } from 'path';
+import * as pytest from './pytest';
+import { parse, resolve } from 'path';
 import { SIGVTALRM, POINT_CONVERSION_COMPRESSED } from 'constants';
+import { get } from 'http';
+import * as lib from './mylib';
+import { Module } from 'module';
 
 export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
-	private _items: TestItem[] = [];
+	private _item = new Map();
 	private _onDidChangeTreeData: vscode.EventEmitter<TestItem | undefined> = new vscode.EventEmitter<TestItem | undefined>();
 	readonly onDidChangeTreeData: vscode.Event<TestItem | undefined> = this._onDidChangeTreeData.event;
 	public term: vscode.Terminal | null= null;
 	public view: vscode.TreeView<TestItem> |undefined;
-	private action = actionTypes.idle;
+	public action = actionTypes.idle;
 	private results = new Map();
-	private current_item: TestItem | undefined;
-	public replacements = new Map();
 	private outputs = new Map();
 	private running_scenarios: TestItem[] = [];
 	private scenarios_to_run: TestItem[] = [];
 	private only_bdd: boolean = false;
 	public coms: vscode.Disposable[] =[];
-	constructor() {
+	public coollected_tests: string = '';
 
+	constructor() {
+		
 	}
 
 	private onActiveEditorChanged(): void {
@@ -38,355 +42,395 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		return element;
 	}
 
-	refresh(){
-		if(this.state_is_idle()){
-			this.scenarios_to_run =[];
-			this.running_scenarios =[];
-			this.results.clear();
-			this.current_item = undefined;
-			this._onDidChangeTreeData.fire(this._items[0]);
-		}
-	}
-
 	public collapseAll(){
 	}
 
+	public includes_tests_in_subdirs(path: string | undefined ): boolean{
+		if(isUndefined(path)){ return false;}
+		var bool =  pytest.is_any_python_test_in_subdirs([path]);
+		if(this.only_bdd){
+			bool = bool && pytest.is_any_feature_in_subdirs([path]);
+		}
+		return bool;
+	}
+
 	public expandAll(){
+			var item = this.scenarios_to_run[0];
+
+			if(isUndefined(item)){return;}
+			item.type = itemType.loadingScenario;
+			
+			this.refreshItem(item);
+			this.exec_command(item);
+	}
+
+	public get_test_type(item: TestItem): itemType {
+		var type = itemType.scenario;
+		for(var i=0; i < this.running_scenarios.length; i+=1){
+			var it = this.running_scenarios[i];
+			if(it.exec_str === item.exec_str){type = itemType.loadingScenario;}
+		}
+
+		if(!isUndefined(this.results.get(item.exec_str))){
+			type = this.results.get(item.exec_str);
+		}
+		return type;
+	}
+
+	public is_item_running(item: TestItem): boolean{
+		for(var i=0; i < this.running_scenarios.length; i+=1){
+			var it = this.running_scenarios[i];
+			if(it.exec_str === item.exec_str){return true;}
+		}
+		return false;
+	}
+	
+	public remove_item_from_running_scenarios(item: TestItem): boolean{
+		for(var i=0; i < this.running_scenarios.length; i+=1){
+			var it = this.running_scenarios[i];
+			if(it.exec_str === item.exec_str){
+				const index = this.running_scenarios.indexOf(it, 0);
+				if (index > -1) {
+				this.running_scenarios.splice(index, 1);
+				}
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public switch_bdd_filter(){
 		if(!this.state_is_idle()){return;}
 		this.only_bdd = !this.only_bdd;
-		this._onDidChangeTreeData.fire(this._items[0]);
-		this.view?.reveal(this._items[0], {select:true, focus:true, expand: false});
+		this._onDidChangeTreeData .fire(undefined);
+		
 	}
 
 	refreshItem(item: TestItem): void {
-		this._onDidChangeTreeData.fire(item);
+		this._onDidChangeTreeData .fire(item);
 	}
 
 	getTreeItem(element: TestItem): vscode.TreeItem {
 		return element;
 	}
 
-	getChildren(element?: TestItem): Thenable<TestItem[]> {
-		return Promise.resolve(this.getTestItems(element));
+	private collect_all_tests(){
+    	var root = vscode.workspace.rootPath;
+		if(!isUndefined(root))
+		{
+			this.coollected_tests = pytest.collect_tests(root);
+		}
 	}
+	public collect_all_tests_async(){
+    	var root = vscode.workspace.rootPath;
+		if(!isUndefined(root))
+		{
+			var proms: Thenable<string>[] = [];
+			var paths = pytest.dirs_and_pythons_in_dir(root);
 
-	private get_feature_scenarios(src: string, element: TestItem): Thenable<TestItem[]>{
+			paths.forEach(path => {
+				proms.push(pytest.collect_tests_async(root +'\\' + path));
+			});
 
-		if(isUndefined(element.fpath)) {return Promise.resolve([]);}
-		const uri = vscode.Uri.file(element.fpath);
-		return vscode.workspace.openTextDocument(uri).then(doc => {
-			var lines_count = doc.lineCount;
-			var i = 0;
-			var childs: TestItem[] = [];
-			for (i = 0; i<lines_count; i++)
-			{
-				var line = doc.lineAt(i).text.trim();
-				if (line.startsWith('Scenario') || line.startsWith('Scenario Outline')){
-					var label = line.split(':')[1].trim();
-					var label_exec = 'test_' + label;
-					var fpath = element.fpath + '::' + label;
+			return Promise.all(proms).then(prs => {
+				prs.forEach(text=>{
+					this.coollected_tests += text;
+				});
+				console.log("Pytest-BDD: Test Discovery Completed!!!");
+				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
+			});
 
-					// Replace test name if @scenario decorator is used
-					var replacement = this.replacements.get(label);
-					if(!isUndefined(replacement)){
-						label_exec = replacement;
-					}
-					// Create Item
-					var ti = new TestItem(label, itemTypes.scenario, 0);
-					ti.fpath = fpath;
-					ti.test_path = bdd_funcs.format_test_path_name(element.test_path + '::'	+ label_exec);
-
-					this.update_test_item_type(ti);
-					childs.push(ti);
-				}
-			}
-			return childs;
-		});
-	}
-
-	private get_features(src: string, element: TestItem): Thenable<TestItem[]>{
-		if(isUndefined(element.test_path)) {return Promise.resolve([]);}
-		return bdd_funcs.get_doc_from_path(element.test_path).then(document =>{
-			var labels: string[] = [];
-			var promise_all: Array<Thenable<TestItem[]>> = [];
-
-			var childs: TestItem[] = [];
-			// Scenarios bdd.decorator
-			var decs : Array<bdd_funcs.Record> =
-				bdd_funcs.get_lines_starting(document, ['scenarios'], "(");
-			if (decs.length === 0){
-				var common_tests: Array<bdd_funcs.Record> =
-					bdd_funcs.get_lines_starting(document, ['def test'], "_");
-				
-				common_tests.forEach(ctest =>{
-					if(isUndefined(element.test_path)) {return Promise.resolve([]);}
-					var label = ctest.text.split('(')[0].replace('def', '').trim();
-					var ti = new TestItem(label, itemTypes.scenario, 0);
-					ti.fpath = element.test_path;
-					ti.test_path = element.test_path + '::' + label;
 			
-					this.update_test_item_type(ti);
-					childs.push(ti);
-				});
-				return childs;
+		}
+	}
+
+	private get_collected_tests_for_python(path: string): string [] {
+		var root = vscode.workspace.rootPath?.replace(/\\/g, '/').replace('C:', 'c:') + '//';
+    	var text = this.coollected_tests;
+		var lines = text.split('\r\n');
+		var results: string [] =[];
+		var found = false;
+		var line_path = '';
+		var module = '';
+		var packag = '';
+		for (let i = 0; i < lines.length; i++) {
+			const line = lines[i];
+			
+			if( found && (line.indexOf('Function') < 0)){
+				return results;
 			}
-			var promise_all_decs: Array<Thenable<TestItem[]>> = [];
-			decs.forEach(elem => {
-				var p = elem.text;
-				if ( p.indexOf('"') >= 0 ){
-					p = p.split("\"")[1].replace('./', '/');
-				} else if ( p.indexOf('\'') >= 0 ){
-					p = p.split("\'")[1].replace('./', '/');
+
+			if(found){
+				results.push(line.replace('<Function', '').replace('>','').trim());
+			}
+
+			if(line.indexOf('Package') >= 0){
+				packag = line.replace('<Package', '').replace('>', '') + '\\';
+			}
+
+			if(line.indexOf('Module') >= 0){
+				module = line.replace('<Module', '').replace('>', '');
+				if (!module.startsWith('  ')){packag = root;}
+			}
+
+			line_path = packag + module.trim();
+			line_path = line_path.replace(/\\/g, '/').replace(/\/\//g, '/').replace('C:', 'c:').trim();
+			if(line_path === path){
+				found = true;
+			}
+
+			if(line.indexOf('test_that_add_block_exist_in_queue')>=0 && path.indexOf('test_blocklist')>=0){
+				var x  = true;
+			}
+		}
+		return results.sort();
+	}
+
+	private save_python_tests_async(item: TestItem) {
+		var proms = [];
+
+		proms.push(new Promise((resolve, reject) => {
+			if(item.pythonPath === null){ return [];}
+			var py_tests = this.get_collected_tests_for_python(item.pythonPath);
+			item.wall.set('collect_tests', py_tests);
+			resolve();
+		}));
+
+		proms.push(new Promise((resolve, reject) => {
+			if(item.pythonPath === null){ return [];}
+			var python_tests = pytest.scenarios_in_python(item.pythonPath);
+			item.wall.set('python_tests', python_tests);
+			resolve();
+		}));
+
+		if(item.isPython){
+			proms.push(new Promise((resolve, reject) => {
+				if(item.pythonPath === null){ return [];}
+				var features = pytest.features_in_python(item.pythonPath);
+				item.wall.set('features', features);
+				resolve();
+			}));
+		}
+
+		proms.push(new Promise((resolve, reject) => {
+			if(item.pythonPath === null){ return [];}
+			var duplicates = pytest.duplicates_in_python(item.pythonPath);
+			item.wall.set('duplicates', duplicates);
+			resolve();
+		}));
+	}
+
+	private get_features_in_python(item: TestItem): pytest.Feature[] {
+		var features: pytest.Feature[] = item.wall.get('features');
+		if(isUndefined(features)){
+			features = pytest.features_in_python(item.path);
+		}
+		return features;
+	}
+
+	private get_collect_test_list(item: TestItem): string [] {
+		var tests: string [] = item.wall.get('collect_tests');
+		if(tests.length === 0){
+			if (this.coollected_tests === ''){
+				tests = pytest.collect_test_list(item.pythonPath);
+			}
+			else {
+				if(item.pythonPath === null){return [];}
+				tests = this.get_collected_tests_for_python(item.pythonPath);
+			}
+		}
+		return tests.sort();
+	}
+
+	private get_scenarios_in_python(item: TestItem): pytest.Scenario [] {
+		var tests: pytest.Scenario [] = item.wall.get('python_tests');
+		if(isUndefined(tests)){
+			tests = pytest.scenarios_in_python(item.path);
+		}
+		return tests;
+	}
+	
+	private get_duplicates_in_python(item: TestItem): pytest.Duplicate[] {
+		var tests: pytest.Duplicate[] = item.wall.get('duplicates');
+		if(tests === undefined){
+			tests = pytest.duplicates_in_python(item.pythonPath);
+		}
+		return tests;
+	}
+
+	getChildrenSync(elem?: TestItem): TestItem[]{
+		var items: TestItem[] = [];
+		
+		if(isUndefined(elem) || elem.isFolder){ 
+			var path = isUndefined(elem)?vscode.workspace.rootPath:elem.path;
+			path = path?.replace(/\\/g, '/');
+			
+			var folders = pytest.folders_in_dir(path).sort();
+			folders.forEach(folder=>{
+				var p = path + '/' + folder;
+				if (this.includes_tests_in_subdirs(p)){
+					var type =  itemType.folder;
+					var t = new TestItem(folder, type, p);
+					if(this.is_busy){t.collapsibleState = 2;}
+					items.push(t);
 				}
+			});
 
-				p = element.fpath?.split('/')[element.fpath?.split('/').length - 2] + p;
-				const p2 =p;
-				p = '**/' + p + '*.feature';
-
-				var prom_desc =  vscode.workspace.findFiles(p).then((files ) => {
-					// if scenarios has as parameter a specific feature
-					if (RegExp('.*features/.*\.feature').test(p2)){
-						var pyfile = element.test_path?.split('/')[element.test_path.split('/').length -1];
-						var label = p2.split('/')[ p2.split('/').length -1];
-						var ti = new TestItem(label, itemTypes.feature, 2);
-						if(isUndefined(pyfile)) {return Promise.resolve([]);}
-						ti.fpath = element.test_path?.replace(pyfile, 'features/'+ label);
-						ti.test_path = bdd_funcs.format_test_path(elem.file.path);
-						childs.push(ti);
-						labels.push(ti.label);
-
-						return childs;
-					}
-					// if scenarios has as parameter a folder with features
-					files.forEach(file => {
-						var label = file.path.split('/')[ file.path.split('/').length -1];
-						var ti = new TestItem(label, itemTypes.feature, 2);
-						ti.fpath = file.path;
-						ti.test_path = bdd_funcs.format_test_path(element.fpath?element.fpath:'');
-						childs.push(ti);
-						labels.push(ti.label);
+			var pythons = pytest.pythons_in_dir(path).sort();
+			pythons.forEach(python=>{
+				if (this.includes_tests_in_subdirs(path)){
+					if(!python.startsWith('test_')){return;}
+					var p = path + '/' + python;
+					var type =  itemType.python;
+					var t = new TestItem(python, type, p, p);
+					if(this.is_busy){t.collapsibleState = 2;}
+					items.push(t);
+					var prom: Promise<boolean> = new Promise((resolve, reject) => {
+						this.save_python_tests_async(t);
 					});
-					return childs;
-				});
-				promise_all_decs.push(prom_desc);
+				}
+			});
 
-				// Scenario bdd.decorator
-				var decs_single = bdd_funcs.get_lines_starting(document, ['@scenario'], "(");
-				for (var i=0; i<decs_single.length; i++){
-					var elem = decs_single[i];
-					if(i+1 < document.lineCount){
-						elem.text += document.lineAt(elem.line + 1).text;
+		} else if(elem.isPython){
+
+			var features = this.get_features_in_python(elem);
+			features.forEach(feature=>{
+				var type =  itemType.feature;
+				var t = new TestItem(feature.name, type, feature.path, elem.path, feature.path);
+				t.collapsibleState=2;
+				items.push(t);
+				t.wall.set('collect_tests', elem.wall.get('collect_tests'));
+				t.wall.set('duplicates', elem.wall.get('duplicates'));
+			});
+			
+			var py_tests = this.get_collect_test_list(elem);
+			var python_tests = this.get_scenarios_in_python(elem);
+			for (let i = 0; i < py_tests.length; i++) {
+				const py_test = py_tests[i];
+				var final_scen: pytest.Scenario;
+				for (let i = 0; i < python_tests.length; i++) {
+					const scen = python_tests[i];
+					if(scen.name === null){continue;}
+					if(py_test.indexOf(scen.name)>=0){
+						final_scen = new pytest.Scenario(scen.line, py_test);
+						var type =  itemType.scenario;
+						if(final_scen.name === null){continue;}
+						var t = new TestItem(final_scen.name, type, elem.path, elem.path, null, final_scen);
+						items.push(t);
+						break;
 					}
+				}
+			}
+		}else if(elem.isFeature){
+			var feature_tests = pytest.scenarios_in_feature(elem.featurePath);
+			var py_tests = this.get_collect_test_list(elem);
+			var duplicates = this.get_duplicates_in_python(elem);
+			elem.childs = [];
+			py_tests.forEach(py_test=>{
+				var final_scen: pytest.Scenario;
+				feature_tests.forEach(scen =>{
+					if(scen.name === null){return;}
 
-					var scen_name;
-					if (elem.text.indexOf("\'") >= 0){
-						scen_name = elem.text.split("\'")[3].trim();
-					} else if (elem.text.indexOf('"') >= 0){
-						scen_name = elem.text.split('"')[3].trim();
-					} else {
-						continue;
-					}
-
-					var y = elem.line;
-					var new_name = undefined;
-					do{
-						y++;
-						if(document.lineAt(y).text.trim().indexOf('def') >= 0){
-							new_name = document.lineAt(y).text.replace('def', '').split('(')[0].trim();
+					var isDuplicated = false;
+					for (let i = 0; i < duplicates.length; i++) {
+						const dup = duplicates[i];
+						if(dup.scenarioName === scen.label){
+							isDuplicated = true;
 							break;
 						}
-					} while( y < document.lineCount-1);
-					if(!isUndefined(new_name)){
-						this.replacements.set(scen_name, new_name);
 					}
-				}
 
-			});
-
-			return Promise.all(promise_all_decs).then(pr=>{
-				var childs: TestItem[] = [];
-					pr.forEach( arr => {
-						arr.forEach(element => {
-							childs.push(element);
-						});
-					});
-					return childs;
+					if(py_test.indexOf(scen.name)>=0 && !isDuplicated){
+						final_scen = new pytest.Scenario(scen.line, py_test);
+						var type =  itemType.scenario;
+						if(final_scen.name === null){return;}
+						var t = new TestItem(final_scen.name, type, elem.path, elem.pythonPath, null, final_scen);
+						items.push(t);
+					}
 				});
-		});
-	}
-
-	private get_sub_folders(src: string, element: TestItem): Thenable<TestItem[]>{
-		return vscode.workspace.findFiles(src).then((files ) => {
-			var childs: TestItem[] = [];
-			var labels: string[] = [];
-			files.sort((one, two) => (one.path > two.path ? 1 : -1));
-			files.forEach(file => {
-				if(isUndefined(file)) {return Promise.resolve([]);}
-
-				if(isUndefined(element.fpath)) {return Promise.resolve([]);}
-				if(file.path.indexOf(element.fpath) >= 0
-					&& file.path.indexOf('test_') >= 0
-					&& (file.path.indexOf('/features') >= 0 || !this.only_bdd)
-				)
-				{
-					const label = file.path.replace(element.fpath,'').split('/')[1];
-					const collaps = this.state_is_idle()?1:2;
-					var type = RegExp(/.*\.py/).test(label)?itemTypes.python: itemTypes.folder;
-					var ti = new TestItem(label, type, collaps);
-					if (labels.indexOf(ti.label) < 0 && !isUndefined(label))
-					{
-						ti.fpath = element.fpath + '/' + label;
-						ti.test_path = bdd_funcs.format_test_path(ti.fpath);
-						childs.push(ti);
-						labels.push(ti.label);
-					}
-				}
-			});
-			return Promise.resolve(childs);
-		});
-	}
-
-	private getTestItems(element?: TestItem): Thenable<TestItem[]> {
-
-		if(isUndefined(vscode.workspace.workspaceFolders)) {return Promise.resolve([]);}
-
-		if (isUndefined(element))
-		{	// Workspace Folder
-			var folder = vscode.workspace.workspaceFolders[0];
-			var ti = new TestItem(folder.name, itemTypes.folder, 2);
-			ti.fpath = folder.uri.path;
-			ti.test_path = bdd_funcs.format_test_path(folder.uri.path);
-			this._items.push(ti);
-			return Promise.resolve([ti]);
-		}else{ // Subfolders - Features - Python Test Files
-			if(isUndefined(element.fpath)) {return Promise.resolve([]);}
-			const p = vscode.workspace.rootPath?.split('\\', vscode.workspace.rootPath?.split('\\').length-1).join('/');
-			if(isUndefined(p)) {return Promise.resolve([]);}
-			const relativeFolder = element.fpath.replace(p + '/', '');
-			var src = '**' + relativeFolder + '/**/*.py';
-			src = src.replace('/'+ vscode.workspace.workspaceFolders[0].name, '');
-
-			if ( RegExp('test_.*\.py').test(element.label) )
-			{
-				src = src.replace('/' + element.label, '');
-				return this.get_features(src, element);
-			}
-			else if (RegExp('.*\.feature').test(element.label)){
-				return this.get_feature_scenarios(src, element);
-			}
-			else{
-				return this.get_sub_folders(src, element);
-			}
-
-
+			});	
+	
+		}	else if(elem.isScenario){
+			elem.type =  this.get_test_type(elem);
 		}
+
+		if(!isUndefined(elem)){
+			elem.childs = items;
+			this._item.set(elem?.exec_str, elem);
+		}
+		return items;
 	}
 
-	private update_test_item_type(item:TestItem){
-		// Update Type from output
-		if ( isUndefined(item.test_path)){return;}
+	getChildren(elem?: TestItem): Thenable<TestItem[]> {
 
-		if(this.results.has(item.test_path)){
-			item.type = this.results.get(item.test_path);
-		}
-		if(this.is_running(item.test_path)){
-			item.type = itemTypes.loadingScenario;
-		}
+		return Promise.resolve(this.getChildrenSync(elem));
 	}
 
-	public run_explorer_test(item: TestItem){
-		if(!this.state_is_idle()){return;}
-		this.process_explorer_tests_one_by_one(item, false);
+	public run_explorer_test_sync(parent: TestItem){
+	try{
+		this.action = actionTypes.busy;
+		this.running_scenarios = [];
+		this.get_running_scenarios(parent);
+		this.scenarios_to_run = Object.assign([], this.running_scenarios);
+		this.results.clear();
+
+
+			vscode.commands.executeCommand('bdd.expandAll');
+		}catch{
+			this.action = actionTypes.idle;
+		}
 	}
 
 	public debug_explorer_test(item: TestItem){
-		if(!this.state_is_idle()){return;}
-		this.process_explorer_tests_one_by_one(item, true);
+		if(this.action !== actionTypes.idle){return;}
+		if(!item.isScenario){return;}
+		this.action = actionTypes.busy;
+		this.debug_test(item.exec_str);
 	}
 
-	public process_explorer_tests_one_by_one(item: TestItem, debug=true){
-		this.action = debug?actionTypes.debug: actionTypes.run ;
-		
-		if(this.scenarios_to_run.length === 0){
-			this.get_scenarios_list(item).then( scens => {
-				if(scens.length === 0) {return;}
-				this.scenarios_to_run = scens;
-				this.running_scenarios = [scens[0]];
-				const text = this.running_scenarios[0].test_path;
-				this.results.clear();
-				this.current_item = item;
-				if(item.isScenario){
-					item.type = itemTypes.loadingScenario;
-				}
-				this.view?.reveal(item, {select:true, focus:true, expand: 3});
-				this.refreshItem(item);
-				this.debug_test(text, debug).then(()=>{
-					this.view?.reveal(item, {select:true, focus:true, expand: 3});
-				});
-			});
-		}else
-		{
-			this.running_scenarios = [this.scenarios_to_run[0]];
-			const text = this.running_scenarios[0].test_path;
-			if(item.isScenario){
-				item.type = itemTypes.loadingScenario;
-			}
-			this.refreshItem(item);
-			this.current_item = item;
-			this.debug_test(text, debug).then(() => {
-				this.view?.reveal(item, {select:true, focus:true, expand: 3});
-				
-			});
-			
-		}
-
-	}
-	
-	private exec_command(test_path: string | undefined): Thenable<boolean>{
-		if (isUndefined(test_path)){return Promise.reject();}
+	private exec_command(item: TestItem): Thenable<boolean>{
+		var comm = 'pytest ' + item.exec_str;
 		var exec = require('child_process').exec;
 		var tree = this;
-		var comm = bdd_funcs.pytest_com +'"'+ test_path + '"';
-
-		do{
-			comm = comm.replace('\\', '/');
-		}while( comm.indexOf('\\') >=0);
-		var root = vscode.workspace.rootPath;
 		
-		const start_label = "\n<==================  Test Started  ==================>\n";
-		bdd_funcs.output.append(start_label);
-		bdd_funcs.output.append(test_path);
-		comm = 'cd ' + root + ' &' + comm;
-
+		var root = vscode.workspace.rootPath;
+		comm = 'cd ' + root + ' & ' + comm;
 
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
 			// command output is in stdout
-			const end_label = "";  //"<======================== END =======================>";
-			bdd_funcs.output.append(stdout + end_label);
+			bdd_funcs.output.append(stdout);
 			bdd_funcs.output.show();
 			
-			tree.outputs.set(test_path, start_label + test_path + "\n" + stdout + end_label);
-			tree.results.set(test_path, itemTypes.scenario);
-			if(stdout.indexOf('passed') >= 0){tree.results.set(test_path, itemTypes.passedScenario);}
-			if(stdout.indexOf('skipped') >= 0){tree.results.set(test_path, itemTypes.skippedScenario);}
-			if(stdout.indexOf('failed') >= 0){tree.results.set(test_path, itemTypes.failedScenario);}
+			tree.outputs.set(item.exec_str, stdout);
+			tree.results.set(item.exec_str, itemType.scenario);
+			if(stdout.indexOf('passed') >= 0){tree.results.set(item.exec_str, itemType.passedScenario);}
+			if(stdout.indexOf('skipped') >= 0){tree.results.set(item.exec_str, itemType.skippedScenario);}
+			if(stdout.indexOf('failed') >= 0){tree.results.set(item.exec_str, itemType.failedScenario);}
+
+			var type =itemType.scenario;
+			if(stdout.indexOf('==== 1 passed') >= 0){type = itemType.passedScenario;}
+			if(stdout.indexOf('==== 1 skipped') >= 0){type = itemType.skippedScenario;}
+			if(stdout.indexOf('==== 1 failed') >= 0 || stdout.indexOf('==== 1 error') >= 0 ){type = itemType.failedScenario;}
+
+			item.type = type;
+
+			tree.refreshItem(item);
+			tree.scenarios_to_run.shift();
+			if ( tree.scenarios_to_run.length >= 1){
+				vscode.commands.executeCommand('bdd.expandAll');
+			}else{
+				tree.action = actionTypes.idle;
+			}
 
 			if (stdout ===''){reject(stderr);}
 			resolve(true);
-			
-			tree.debugSessionStoped(true);
-
 			});
 		});
-
 		return prom;
 	}
 
-	public debug_test(test_path: string|undefined , debug=true){
+	public debug_test(exec_str: string|undefined){
 		var root_path =  this.get_root_folder()?.uri.fsPath + '\\';
 		root_path = bdd_funcs.format_test_path(root_path);
 
@@ -395,7 +439,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			type: "python",
 			console: "internalConsole",
 			justmycode: false,
-			noDebug:!debug,
+			noDebug:false,
 			request: "launch",
 			module: "pytest",
 			args: ["--log-file", root_path +  bdd_funcs.log_file,
@@ -404,14 +448,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				   "--log-file-date-format", "%Y-%m-%d_%H:%M:%S",
 				   "--debug",
 				   "--no-print-logs",
-				   test_path,
+				   exec_str,
 				],
 
 		};
-		if(!debug){
-			return this.exec_command(test_path);
-		}
-		this.results.set(test_path, itemTypes.scenario);
+		this.results.set(exec_str, itemType.scenario);
 		return vscode.debug.startDebugging(this.get_root_folder(), opt, );		
 	}
 
@@ -420,76 +461,53 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	});
 
 	private debugSessionStoped(get_from_output=false){
-		this.running_scenarios = [];
-		if(isUndefined(this.current_item)){return;}
-		if(this.scenarios_to_run.length === 0){
-			this.action = actionTypes.idle;
-		}
-		var item_finished = this.scenarios_to_run.shift();
-		
-		if(this.current_item.isScenario){
-			var type_result = itemTypes.scenario; 
-			if(this.results.has(this.current_item.test_path)) {
-				type_result = this.results.get(this.current_item.test_path);
-			}
-			this.current_item.type = type_result;
-		}
-		this.refreshItem(this.current_item);
-
-		if(this.scenarios_to_run.length === 0){
-			this.action = actionTypes.idle;
-  			return;
-		}
-		this.process_explorer_tests_one_by_one(this.current_item, this.action === actionTypes.debug);
+		this.action = actionTypes.idle;
 	}
 
 	public stopDebuging(){
 		this.scenarios_to_run = [];
+		this.running_scenarios = [];
 	}
 
-	private get_scenarios_list(item: TestItem): Thenable<TestItem[]> {
-		return this.getChildren(item).then(childs => {
-			if(item.isScenario){ return [item];}
-			if ( childs.length === 0 ) { return [];}
-			if ( isUndefined(childs[0].test_path)){ return [];}
+	private get_running_scenarios(parent: TestItem): TestItem[] {
+		if(parent.isScenario){
+				this.running_scenarios.push(parent);
+		}else{
+			var childs: TestItem[] = [];
 			
-			if ( childs[0].test_path?.indexOf('::test_')>=0){
-				return childs;
+			if(!isUndefined(this._item.get(parent.exec_str)))
+			{
+				childs = this._item.get(parent.exec_str).childs;
 			}
-			var promise_all: Array<Thenable<TestItem[]>> = [];
+			else
+			{
+				childs = this.getChildrenSync(parent);
+			}
 
-			childs.forEach(ch => {
-				var prom = this.get_scenarios_list(ch);
-
-				promise_all.push(prom);
+			childs.forEach(child => {
+				if(child.isScenario){
+					
+					this.running_scenarios.push(child);
+				}else {
+					this.get_running_scenarios(child);
+				}
+				
 			});
+		}
 
-			return Promise.all(promise_all).then(pr=>{
-				var childs: TestItem[] = [];
-					pr.forEach( arr => {
-						arr.forEach(element => {
-						childs.push(element);
-						});
-					});
-					return childs;
-			});
-
-		} );
+		return this.running_scenarios;
 	}
 
-	private is_running(test_path: string){
-		var found =  false;
-		this.running_scenarios.forEach( sc => {
-			if( test_path === sc.test_path){
-				found = true;
-				return;
-			}
-		});
-		return found;
+	get is_busy(): boolean {
+		return this.action === actionTypes.busy;
+	}
 
+	get is_idle(): boolean {
+		return this.action === actionTypes.idle;
 	}
 
 	private tree_change = this.onDidChangeTreeData(item => {
+		
 	});
 
 	public get_root_folder() {
@@ -498,39 +516,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		return vscode.workspace.getWorkspaceFolder(uri);
 	}
 
-	private typeFromResult(type: string, test_path: string) {
-		if (type === itemTypes.scenario && this.results.has(test_path))
-		{
-			return this.results.get(test_path);
-		}
-		return itemTypes.none;
-	}
-
 	public go_to_source(item: TestItem){
-		if(item.type === itemTypes.feature || item.type === itemTypes.python){
-			if (isUndefined(item.fpath)) {return;}
-			bdd_funcs.show_doc(item.fpath).then(te => {
-				bdd_funcs.select_focus_line(te, 0);
-			});
-
-		}else if(item.isScenario){
-			if (isUndefined(item.fpath)) {return;}
-			bdd_funcs.show_doc(item.fpath.split('::')[0]).then(te => {
-				var lines_count = te.document.lineCount;
-				for (var i = 0; i<lines_count; i++)
-				{
-					var line = te.document.lineAt(i).text.trim();
-					var scen ='';
-					if(line.split(':').length === 2){
-					scen = line.split(':')[1].trim();
-					}
-					var fun = line.split('(')[0].replace('def', '').trim();
-					if(item.label === scen || item.label === fun){
-						bdd_funcs.select_focus_line(te, i);
-					}
-				}
-			});
-		}
+		var line: number = isNull(item.scenario)?0:item.scenario.line;
+		bdd_funcs.show_doc(item.path, 1).then(te=>{
+			bdd_funcs.select_focus_line(te, line);
+		});
 	}
 	
 	private pathExists(p: string): boolean {
@@ -544,38 +534,42 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public item_selected(item: TestItem){
-		const out_text = this.outputs.get(item.test_path);
+		const out_text = this.outputs.get(item.exec_str);
 		if ( out_text !== "" && !isUndefined(out_text)){
 			bdd_funcs.output.clear();
 			bdd_funcs.output.append(out_text);
 			bdd_funcs.output.show();		
 		}
-		else{
-			this.view?.reveal(item, {select:true, focus:true, expand: true});
-		}
+		this.view?.reveal(item, {select:true, focus:true, expand: true});
 	}
-
-	private item_expanded = this.view?.onDidExpandElement( ls => {
-    var x = 1;
-	});
-
 }
 
 export class TestItem extends vscode.TreeItem {
-
-	constructor(
+	public collapsibleState: vscode.TreeItemCollapsibleState =1;
+	public childs: TestItem[] = [];
+	public exec_str: string ='';
+	public isRoot: boolean = false;
+	public wall: Map<string, any> = new Map();
+	constructor
+	(
 		public label: string,
 		public type: string,
-		public collapsibleState: vscode.TreeItemCollapsibleState,
+		public path: string,
 		// public command?: vscode.Command,
-		public fpath?: string,
-		public test_path?: string,
+		public pythonPath: string | null = null,
+		public featurePath: string | null = null,
+		public scenario: pytest.Scenario | null = null,
 		public contextValue?: string,
 		public term_output?: string,
 
 	) {
-		super(label, collapsibleState);
-
+		super(label, 1);
+		if(this.isScenario){
+			this.collapsibleState = 0;
+			this.exec_str = this.pythonPath + '::' + this.scenario?.name;
+		}else{
+			this.exec_str = this.path;
+		}
 	}
 
 	command = {
@@ -593,32 +587,21 @@ export class TestItem extends vscode.TreeItem {
 		return '';
 	}
 
-	get isScenario(): boolean{
-		if ( this.type ===itemTypes.scenario
-			|| this.type ===itemTypes.loadingScenario
-			|| this.type ===itemTypes.passedScenario
-			|| this.type ===itemTypes.skippedScenario
-			|| this.type ===itemTypes.failedScenario
-			){return true;}
-
-		return false;
-	}
-
 	get icon():string{
 		var svg = 'folder.svg';
-		if( this.type === itemTypes.scenario){
+		if( this.type === itemType.scenario){
 			svg = 'test.svg';
-		} else if ( this.type ===itemTypes.loadingScenario){
+		} else if ( this.type ===itemType.loadingScenario){
 			svg = 'loading.svg';
-		} else if ( this.type ===itemTypes.passedScenario){
+		} else if ( this.type ===itemType.passedScenario){
 			svg = 'passed.svg';
-		} else if ( this.type ===itemTypes.skippedScenario){
+		} else if ( this.type ===itemType.skippedScenario){
 			svg = 'skipped.svg';
-		} else if ( this.type ===itemTypes.failedScenario){
+		} else if ( this.type ===itemType.failedScenario){
 			svg = 'failed.svg';
-		} else if (  this.type === itemTypes.python){
+		} else if (  this.type === itemType.python){
 			svg = 'python.svg';
-		} else if (  this.type === itemTypes.feature){
+		} else if (  this.type === itemType.feature){
 			svg = 'cucumber.svg';
 		}
 		return svg;
@@ -632,6 +615,33 @@ export class TestItem extends vscode.TreeItem {
 		return iconPath;
 	}
 
+	get isBdd(): boolean{
+		return !isNull(this.featurePath);
+    }
+	
+	get isFolder(){
+		return this.type === itemType.folder;
+	}
+
+	get isFeature(){
+		return this.type === itemType.feature;
+	}
+
+	get isPython(){
+		return this.type === itemType.python;
+	}
+
+	get isScenario(): boolean{
+		if ( this.type ===itemType.scenario
+			|| this.type ===itemType.loadingScenario
+			|| this.type ===itemType.passedScenario
+			|| this.type ===itemType.skippedScenario
+			|| this.type ===itemType.failedScenario
+			){return true;}
+
+		return false;
+	}
+
 }
 
 export class TestResult {
@@ -643,7 +653,7 @@ export class TestResult {
 
 }
 
-enum itemTypes {
+enum itemType {
 	loadingScenario = 'loading-scenario',
 	passedScenario = 'passed-scenario',
 	failedScenario = 'failed-scenario',
@@ -655,9 +665,10 @@ enum itemTypes {
 	none = '',
 }
 
-enum actionTypes {
+export enum actionTypes {
 	idle = "",
 	busy = "busy",
 	debug = "  --  Debugging . . .",
 	run = "  --  Running . . .",
 }
+
