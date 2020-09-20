@@ -41,7 +41,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}); 
 	});
     vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
-		init_test_explorer();
+		init_test_explorer(testProv);
 	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
@@ -70,9 +70,6 @@ export function activate(context: vscode.ExtensionContext) {
 	// Test Explorer	
 
 	init_test_explorer(testProv);
-	vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
-		init_test_explorer(testProv);
-	});
 
 
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
