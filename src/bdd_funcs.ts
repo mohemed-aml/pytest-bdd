@@ -109,22 +109,25 @@ export function run_scenario(debug=false){
 		sub_dir = '**/' + sub_dir + '/test_*.py';
 		vscode.workspace.findFiles(sub_dir).then((files, ) => {
 			files.forEach((file) => {
-				// TODO Check which is the correct file
 				var doc = get_doc_from_path(file.path);
-				
 				doc.then(td =>{
 					const text = td.getText();
 					var feature_name = filename?.split('/')[filename?.split('/').length-1];
 					if(isUndefined(feature_name)){return;}
 					if((text.indexOf('./features/')>=0 && text.indexOf('scenarios')>=0)
 						|| text.indexOf(feature_name)>=0 ){
-
+	
+						var label_exec = 'test_' + step_str;
+						// Replace test name if @scenario decorator is used
+						var xxxxx = testProv.replacements;
+						var replacement = testProv.replacements.get(label);
+						if(!isUndefined(replacement)){
+							label_exec = replacement;
+						}
+						var comm = file.fsPath + '::' + label_exec ;
+						run_or_debug(comm, debug);
 					}
-					var comm = file.fsPath + '::test_' + step_str ;
-					run_or_debug(comm, debug);
 				});
-			
-
 			});
 		});
 		return;

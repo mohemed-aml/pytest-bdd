@@ -34,6 +34,10 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private onActiveEditorChanged(): void {
 	}
 
+	public state_is_idle(){
+		return this.action === actionTypes.idle
+	}
+
 	getParent(element: TestItem){
 		return element;
 	}
@@ -96,6 +100,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public switch_bdd_filter(){
+		if(!this.state_is_idle()){return;}
 		this.only_bdd = !this.only_bdd;
 		this._onDidChangeTreeData .fire(undefined);
 		

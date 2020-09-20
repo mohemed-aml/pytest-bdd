@@ -40,6 +40,9 @@ export function activate(context: vscode.ExtensionContext) {
 			if (!isUndefined(results)){refsProv.results = results;}
 		}); 
 	});
+    vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
+		init_test_explorer();
+	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
 	});
@@ -81,7 +84,7 @@ export function activate(context: vscode.ExtensionContext) {
 function init_refs_explorer(){
 	refsProv.coms.forEach(element => { element.dispose();});
 	// References Explorer	
-	refsProv.view?.dispose();
+	// refsProv.view?.dispose();
 	
 	refsProv = new RefItemProvider();
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
