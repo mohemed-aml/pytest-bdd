@@ -31,7 +31,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public state_is_idle(){
-		return this.action === actionTypes.idle
+		return this.action === actionTypes.idle;
 	}
 
 	getParent(element: TestItem){
@@ -554,11 +554,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			this.view?.reveal(item, {select:true, focus:true, expand: true});
 		}
 	}
-
-	private item_expanded = this.view?.onDidExpandElement( ls => {
-    var x = 1;
-	});
-
 }
 
 export class TestItem extends vscode.TreeItem {

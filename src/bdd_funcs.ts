@@ -5,7 +5,7 @@ import { off } from 'process';
 
 export var output = vscode.window.createOutputChannel('bdd-output (run)');
 export var term = vscode.window.createTerminal('bdd-output');
-export var pytest_com = 'pytest --cache-clear -q ';
+export var pytest_com = 'pytest -q ';
 export const log_file: string = "pytest_bdd_logs.log";
 
 export class Record {
