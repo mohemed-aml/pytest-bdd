@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import {isUndefined, isNull} from 'util';
 import {testProv} from './extension';
 import { off } from 'process';
+import * as pytest from './pytest';
 
 export var output = vscode.window.createOutputChannel('bdd-output (run)');
 export var term = vscode.window.createTerminal('bdd-output');
@@ -99,33 +100,50 @@ export function run_scenario(debug=false){
 	} while( line_num >=0 && step?.text.indexOf('Scenario') < 0);
 	// Go to step definition
 
-	if (step?.text.indexOf(':') >= 0 && step?.text.startsWith('Scenario')){
-		var step_str = step.text.replace('Scenario:', '').trim();
-		step_str = format_test_name(step_str);
-
+	if (step?.text.indexOf(':') >= 0 && step?.text.trim().startsWith('Scenario')){
+		var step_label = step.text.replace('Scenario:', '').replace(/Scenario\s* Outline\s*:/, '').trim();
+		var step_str = format_test_name(step_label);
 		
-		if (isUndefined(filename)){return;}
+		if (filename === undefined){return;}
 		var sub_dir = filename.split('/')[filename.split('/').length-3];
 		sub_dir = '**/' + sub_dir + '/test_*.py';
 		vscode.workspace.findFiles(sub_dir).then((files, ) => {
 			files.forEach((file) => {
+				var features =	pytest.features_in_python(file.path.replace('/c:', 'c:'));
+
 				var doc = get_doc_from_path(file.path);
 				doc.then(td =>{
 					const text = td.getText();
-					var feature_name = filename?.split('/')[filename?.split('/').length-1];
-					if(isUndefined(feature_name)){return;}
-					if((text.indexOf('./features/')>=0 && text.indexOf('scenarios')>=0)
-						|| text.indexOf(feature_name)>=0 ){
-	
-						var label_exec = 'test_' + step_str;
-						// Replace test name if @scenario decorator is used
-						var xxxxx = testProv.replacements;
-						var replacement = testProv.replacements.get(label);
-						if(!isUndefined(replacement)){
-							label_exec = replacement;
+					var found = false;
+					for (let index = 0; index < features.length; index++) {
+						const f = features[index];
+						if (filename === undefined){return;}
+						if(filename.replace('/c:', 'c:') === f.path.replace('/c:', 'c:'))
+						{
+							found = true;
 						}
-						var comm = file.fsPath + '::' + label_exec ;
-						run_or_debug(comm, debug);
+
+						if (found && text.indexOf(step_label)<=0){
+							var label_exec = 'test_' + step_str;
+							// Replace test name if @scenario decorator is used
+							var comm = file.fsPath + '::' + label_exec ;
+							run_or_debug(comm, debug);
+							break;
+						}
+
+						if (found && text.indexOf(step_label)>=0){
+							var dups = pytest.duplicates_in_python(file.path.replace('/c:', 'c:'));
+							for (let index = 0; index < dups.length; index++) {
+								const dup = dups[index];
+								if (step_label === dup.scenarioName){
+									var label_exec = dup.testName;
+									var comm = file.fsPath + '::' + label_exec ;
+									run_or_debug(comm, debug);
+									break;
+								}
+							}
+							break;
+						}
 					}
 				});
 			});

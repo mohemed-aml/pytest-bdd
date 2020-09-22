@@ -305,12 +305,23 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			
 			var py_tests = this.get_collect_test_list(elem);
 			var python_tests = this.get_scenarios_in_python(elem);
+			var duplicates = this.get_duplicates_in_python(elem);
 			for (let i = 0; i < py_tests.length; i++) {
 				const py_test = py_tests[i];
 				var final_scen: pytest.Scenario;
 				for (let i = 0; i < python_tests.length; i++) {
 					const scen = python_tests[i];
 					if(scen.name === null){continue;}
+
+					var isDuplicated = false;
+					for (let i = 0; i < duplicates.length; i++) {
+						const dup = duplicates[i];
+						if(dup.testName === scen.name){
+							isDuplicated = true;
+							break;
+						}
+					}
+
 					if(py_test.indexOf(scen.name)>=0){
 						final_scen = new pytest.Scenario(scen.line, py_test);
 						var type =  itemType.scenario;

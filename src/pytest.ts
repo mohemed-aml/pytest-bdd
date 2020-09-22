@@ -81,9 +81,43 @@ export function scenarios_in_python(path: string|undefined): Scenario[] {
     return tests;
 }
 
+export function single_features_in_python(path: string|undefined): Feature[] {
+    if(path === undefined){ return [];}
+    var text = lib.read_file(path);
+    var features: Feature[] = [];
+    // Check For scenarios importing features
+    // scenarios("./features/")
+    const rx = /scenarios\s*\(\s*['|"].*['|"].*\)/g;
+    var regs = text.match(rx); 
+    regs?.forEach(reg => {
+        var regarr = reg.match(/["|'].*["|']./);
+        if(isNull(regarr)){return;}
+        var rel_path = Array.from(regarr)[0];
+        if(rel_path.indexOf('.feature')>=0) {
+            var feature_name = rel_path.split('/')[rel_path.split('/').length-1];
+            feature_name = feature_name.replace('"', '').replace(',', '')
+            var rel_path = Array.from(regarr)[0];
+            var scenarioPath = path.slice(0,path.lastIndexOf('/'));
+            rel_path.match(/\.\.\//g)?.forEach( rep => {
+                scenarioPath = scenarioPath.slice(0,scenarioPath.lastIndexOf('/'));
+            });
+            var pathToAppend =  rel_path.match(/\/[^\.].*\//);
+            scenarioPath += pathToAppend;
+
+            var f = new Feature(feature_name, scenarioPath + feature_name, path);
+            features.push(f);
+        }
+    });
+   return features.sort((a,b)=> (a.name > b.name)?1:(b.name> a.name)?-1:0);
+
+
+    
+}
+
+
 export function features_in_python(path: string|undefined): Feature[] {
 
-    if(isUndefined(path)){ return [];}
+    if(path === undefined){ return [];}
     var features: Feature[] = [];
     var dirs = feature_dirs_in_python(path);
     dirs.forEach(dir =>{
@@ -94,6 +128,9 @@ export function features_in_python(path: string|undefined): Feature[] {
         });
         
     });
+
+    var singles = single_features_in_python(path);
+    features = features.concat(singles);
     return features.sort((a,b)=> (a.name > b.name)?1:(b.name> a.name)?-1:0);
 }
 
@@ -109,6 +146,7 @@ export function feature_dirs_in_python(path: string|undefined): string[] {
         var regarr = reg.match(/["|'].*["|']./);
         if(isNull(regarr)){return;}
         var rel_path = Array.from(regarr)[0];
+        if(rel_path.indexOf('.feature')>=0) {return;}
         var scenarioPath = path.slice(0,path.lastIndexOf('/'));
         rel_path.match(/\.\.\//g)?.forEach( rep => {
             scenarioPath = scenarioPath.slice(0,scenarioPath.lastIndexOf('/'));
@@ -127,9 +165,7 @@ export function duplicates_in_python(path: string|null): Duplicate[] {
     // Check For @scenario decorator importing scenario
     // @scenario('./features/example.feature', 'My 3rd Scenario')
     // def test_function():
-    // var regs: string[] = [];
-    // const rx = /@scenario\s*\(\s*['|"].*['|"]\s*,\s*['|"].*['|"]\s*\).*\r\n.*def\s*test\w*\(/g;
-    const rx = /@scenario\s*\(\s*['|"].*['|"]\s*,\s*['|"].*['|"]\s*\).*\r\n.*def\s*test\w*\(/g;
+    const rx = /@scenario\s*\(\s*['|"].*['|"]\s*,\s*[?(\r\n)]*\s*['|"].*['|"].*[?(\r\n)]*.*\).*\r\n.*def\s*test\w*\(/g;
     var regs = text.match(rx); 
     
     regs?.forEach(reg => {
@@ -227,7 +263,9 @@ export function test_function(){
     // var xxx14 = collect_tests_async(root).then(x=>{
     //     var y = 1;
     // });
-    // console.log(xx4);
+    // p = 'c:/Repos/Server/OPS-10906/test/uctest/uctest/features/account/general/test_account_restriction_reason.py';
+    // var feats = ;
+    // console.log(feats);
     // console.log(xx5);
 
 }
