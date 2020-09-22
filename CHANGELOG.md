@@ -56,5 +56,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ###  Bug Fixes
 - Scenario Outline Highlighting using <> notation
 
+## Version 0.2.5
+###  Bug Fixes
+- Run Scenario fixed
+
 
 
