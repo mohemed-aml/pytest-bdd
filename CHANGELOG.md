@@ -1,11 +1,7 @@
 # Change Log
-
 All notable changes to the "bdd" extension will be documented in this file.
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
-
 ## Version 0.1.5
-
 - Initial release
 
 ## Version 0.1.6
@@ -51,7 +47,6 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Test Explorer redesigned
 - Delete Pytest Cache Command 
 
-
 ## Version 0.2.4
 ###  Bug Fixes
 - Scenario Outline Highlighting using <> notation
@@ -59,6 +54,11 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## Version 0.2.5
 ###  Bug Fixes
 - Run Scenario fixed
+
+## Version 0.2.6
+###  Bug Fixes
+- Incorrect parametrized scenarios name
+- go2source parametrized scenarios 
 
 
 

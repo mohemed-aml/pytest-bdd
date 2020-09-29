@@ -4,9 +4,12 @@
  pytest-bdd extension
 </h1>
 
+<h2>Quick Start</h2>
+<ul>
+ <li> <h2> The extension is activated when a feature or python file is opened </h2></li> 
+</ul>
+
 <h2>Features</h2>
-
-
 <ul>
   <li> <h2> Syntax Highlighting for feature files </h2></li> 
   <li> <h2> Auto Completions for BDD steps while editing a feature file </h2></li> 
@@ -28,9 +31,15 @@
 
   <li> <h2> Delete Pytest Cache in workspace (Ctr+Shift+p, Bdd-> Delete Pytest Cache Files). This commands works only if the default terminal is "Windows PowerShell" </h2></li> 
 
-  <li> <h2> Create Step Definition  (right click, Bdd-> Create Step)   
+  <li> <h2> Create Step Definition  (right click, Bdd-> Create Step).  <br> 
+        Use the following setting to set your parser (default value is "Parser")  </h2>
+
+     "PytestBdd.parser": "cfparse"
   <img src="https://gitlab.com/vtenentes/pytest-bdd/-/raw/master/media/demoCreateStepDef.gif?raw=true" alt="Demo">
-  </h2></li> 
+
+
+
+  </li> 
 </ul>
 
 <h2> Requirements </h2>
@@ -51,7 +60,6 @@
                         test_run_my_features.py (must start with 'test_' and to include the features, scenarios("./features/"))
                         __init__.py
  <li> <h2>  Restart vscode after installing this extension </h2></li> 
- <li> <h2> The extension is activated when a feature or python file is opened </h2></li> 
 </ul>
 
 

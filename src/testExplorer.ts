@@ -136,7 +136,9 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				prs.forEach(text=>{
 					this.coollected_tests += text;
 				});
-				console.log("Pytest-BDD: Test Discovery Completed!!!");
+				bdd_funcs.output.append("Pytest-BDD: Test Discovery Completed!!!");
+				bdd_funcs.output.show();
+				// console.log("Pytest-BDD: Test Discovery Completed!!!");
 				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
 			});
 
@@ -179,7 +181,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				found = true;
 			}
 
-			if(line.indexOf('test_that_add_block_exist_in_queue')>=0 && path.indexOf('test_blocklist')>=0){
+			if(line.indexOf('scenario_title')>=0 && path.indexOf('test_template')>=0){
 				var x  = true;
 			}
 		}
@@ -321,9 +323,13 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 							break;
 						}
 					}
+					var not_parametrized_name = py_test;
+					if(py_test.indexOf('[')>=0 && py_test.indexOf(']')>=0){
+						not_parametrized_name = py_test.split('[')[0].trim();
+					}
 
-					if(py_test.indexOf(scen.name)>=0){
-						final_scen = new pytest.Scenario(scen.line, py_test);
+					if(not_parametrized_name === scen.name){
+						final_scen = new pytest.Scenario(scen.line, py_test, null, py_test);
 						var type =  itemType.scenario;
 						if(final_scen.name === null){continue;}
 						var t = new TestItem(final_scen.name, type, elem.path, elem.path, null, final_scen);

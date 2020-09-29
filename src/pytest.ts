@@ -95,7 +95,7 @@ export function single_features_in_python(path: string|undefined): Feature[] {
         var rel_path = Array.from(regarr)[0];
         if(rel_path.indexOf('.feature')>=0) {
             var feature_name = rel_path.split('/')[rel_path.split('/').length-1];
-            feature_name = feature_name.replace('"', '').replace(',', '')
+            feature_name = feature_name.replace('"', '').replace(',', '');
             var rel_path = Array.from(regarr)[0];
             var scenarioPath = path.slice(0,path.lastIndexOf('/'));
             rel_path.match(/\.\.\//g)?.forEach( rep => {
