@@ -60,5 +60,9 @@ All notable changes to the "bdd" extension will be documented in this file.
 - Incorrect parametrized scenarios name
 - go2source parametrized scenarios 
 
+## Version 0.2.7
+###  Bug Fixes
+- add rootdir to test discovery
+
 
 

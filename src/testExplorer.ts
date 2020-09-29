@@ -233,7 +233,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private get_collect_test_list(item: TestItem): string [] {
 		var tests: string [] = item.wall.get('collect_tests');
 		if(tests.length === 0){
-			if (this.coollected_tests === ''){
+			if (this.coollected_tests.length === 0){
 				tests = pytest.collect_test_list(item.pythonPath);
 			}
 			else {
