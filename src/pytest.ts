@@ -307,7 +307,7 @@ export class Scenario {
         public name : string | null = null,
     ){
         if(isNull(this.name)){
-            this.name =  this.label.replace(/ /gi, '_').replace(/-/gi, '')
+            this.name =  this.label.replace(/ /gi, '_') // .replace(/-/gi, '')
 		        .replace(/,/gi, '').replace(/\./gi, '');
             if(!isNull(this.feature)){
                 this.name = this.name?.toLowerCase();;

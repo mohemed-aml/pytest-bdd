@@ -4,7 +4,7 @@
  pytest-bdd extension
 </h1>
 
-<h1>Quick Start</h1>
+<h2>Quick Start</h2>
 <ul>
  <li> <h3> The extension is activated when a feature or python file is opened </h3></li> 
 </ul>

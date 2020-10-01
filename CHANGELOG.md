@@ -64,5 +64,9 @@ All notable changes to the "bdd" extension will be documented in this file.
 ###  Bug Fixes
 - add rootdir to test discovery
 
+## Version 0.2.8
+###  Bug Fixes
+- Incorrect parametrized scenarios in features name
+
 
 
