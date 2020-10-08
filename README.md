@@ -75,9 +75,9 @@
 <h2> Themes tested </h2>
 <ul>
  <li> <h3> Darcula Pycharm with Light GUI </h3></li> 
- <li> <h3>  Darcula Pycharm with Dark GUI </h3></li> 
+ <li> <h3> Darcula Pycharm with Dark GUI </h3></li> 
  <li> <h3> Light (Visual Studio) </h3></li> 
- <li> <h3>  Light+ (default light) </h3></li> 
+ <li> <h3> Light+ (default light) </h3></li> 
  <li> <h3> Dark (Visual Studio) </h3></li> 
  <li> <h3> Dark+ (default dark) </h3></li> 
 
