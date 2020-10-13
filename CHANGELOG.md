@@ -69,4 +69,9 @@ All notable changes to the "bdd" extension will be documented in this file.
 - Incorrect parametrized scenarios in features name
 
 
+## Version 0.2.9
+###  Bug Fixes
+- Collect tests on refresh command
+
+
 

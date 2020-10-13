@@ -129,6 +129,8 @@ function init_test_explorer(testProv: TestItemProvider){
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.onlyBdd', () => {
 		testProv.switch_bdd_filter();
+		// vscode.commands.executeCommand('setContext', 'myMode', true);
+
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item) => {
 		testProv.item_selected(item);
