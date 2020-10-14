@@ -98,6 +98,7 @@ function init_test_explorer(testProv: TestItemProvider){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
 	testProv.coollected_tests = '';
+	testProv.action = actionTypes.idle;
 	testProv.collect_all_tests_async();
 	vscode.window.registerTreeDataProvider('pytest', testProv);
 	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
