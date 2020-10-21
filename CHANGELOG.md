@@ -73,5 +73,11 @@ All notable changes to the "bdd" extension will be documented in this file.
 ###  Bug Fixes
 - Collect tests on refresh command
 
+## Version 0.3.0
+###  Bug Fixes
+- Test Explorer, navigate on item selection
+- Test Explorer, item output configuration
+- Similar Feature test items 
+
 
 
