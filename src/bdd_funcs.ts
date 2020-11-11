@@ -202,6 +202,7 @@ export function format_test_path_name(comm: string): string{
 }
 
 export function format_test_name(name: string): string{
+	// Also modify class Scenario in pytest.ts
 	return 	name.replace(/ /gi, '_').replace(/-/gi, '')
 		.replace(/,/gi, '').replace(/\./gi, '')
 		.replace(/;/gi, '').replace(/'/gi, '')
