@@ -3,6 +3,7 @@ import * as lib from './mylib';
 import { dir } from 'console';
 import { resolve } from "path";
 import * as vscode from 'vscode';
+import * as bdd_funcs from './bdd_funcs';
 
 export function collect_test_list(path: string|undefined|null): string[] {
     if(path ===undefined || path === null){ return [];}
@@ -307,15 +308,9 @@ export class Scenario {
         public name : string | null = null,
     ){
         if(isNull(this.name)){
-            this.name =  this.label.replace(/ /gi, '_') 
-                .replace(/;/gi, '').replace(/'/gi, '')
-		        .replace(/,/gi, '').replace(/\./gi, '')
-                .replace(/’/gi, '').replace(/&/gi, '')
-                .replace(/"/gi, '');
-            if(!isNull(this.feature)){
-                this.name = this.name?.toLowerCase();;
-            }
-
+            this.name = bdd_funcs.format_test_name(this.label, 
+                                                    false, 
+                                                    this.feature !== null);
         }
 
     }

@@ -364,10 +364,16 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 					// if(py_test.indexOf(scen.name)>=0 && !isDuplicated){
 					if(not_parametrized_name === 'test_' + scen.name && !isDuplicated){
-						final_scen = new pytest.Scenario(scen.line, py_test);
+						// final_scen = new pytest.Scenario(scen.line, py_test);
+						final_scen = new pytest.Scenario(scen.line, scen.label, scen.feature);
+						final_scen.name = py_test;
+						if (py_test.split('[').length === 2){
+							final_scen.label += ' [' + py_test.split('[')[1];
+						}
+						
 						var type =  itemType.scenario;
 						if(final_scen.name === null){return;}
-						var t = new TestItem(final_scen.name, type, elem.path, elem.pythonPath, null, final_scen);
+						var t = new TestItem(final_scen.label, type, elem.path, elem.pythonPath, null, final_scen);
 						items.push(t);
 					}
 				});

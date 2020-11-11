@@ -1,5 +1,12 @@
 # Change Log
 All notable changes to the "bdd" extension will be documented in this file.
+
+## Version 0.3.2
+### New Features
+    Use Scenario name for labels in Test Explorer
+###  Bug Fixes
+	Use more special characters in Scenario name
+
 ## Version 0.3.1
 ###  Bug Fixes
 	Use of	;,',",’,& in Scenario name
