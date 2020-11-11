@@ -203,7 +203,11 @@ export function format_test_path_name(comm: string): string{
 
 export function format_test_name(name: string): string{
 	return 	name.replace(/ /gi, '_').replace(/-/gi, '')
-		.replace(/,/gi, '').replace(/\./gi, '').toLowerCase();
+		.replace(/,/gi, '').replace(/\./gi, '')
+		.replace(/;/gi, '').replace(/'/gi, '')
+		.replace(/’/gi, '').replace(/&/gi, '')
+		.replace(/"/gi, '')
+		.toLowerCase();
 }
 
 export function format_test_path(path: string): string{
@@ -224,6 +228,7 @@ export function format_decorator(text: string): string{
 	body = body.replace(/['|"][ ]*\)/, '');
 	body = body.replace(/\\n[ ]*{.*:T}/, '');
 	body = body.replace(/['|"][ ]*'/, '');
+	body = body.replace(/;/g, '');
 
 	reg = text.match(/@[a-z]*\(/);
 	if(isNull(reg)){return '';}
