@@ -136,7 +136,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				prs.forEach(text=>{
 					this.coollected_tests += text;
 				});
-				bdd_funcs.output.append("Pytest-BDD: Test Discovery Completed!!!");
+				bdd_funcs.output.append("Pytest-BDD: Test Discovery Completed!!!\n");
 				bdd_funcs.output.show();
 				// console.log("Pytest-BDD: Test Discovery Completed!!!");
 				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
@@ -356,12 +356,24 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 							break;
 						}
 					}
+					
+					var not_parametrized_name = py_test;
+					if(py_test.indexOf('[')>=0 && py_test.indexOf(']')>=0){
+						not_parametrized_name = py_test.split('[')[0].trim();
+					}
 
-					if(py_test.indexOf(scen.name)>=0 && !isDuplicated){
-						final_scen = new pytest.Scenario(scen.line, py_test);
+					// if(py_test.indexOf(scen.name)>=0 && !isDuplicated){
+					if(not_parametrized_name === 'test_' + scen.name && !isDuplicated){
+						// final_scen = new pytest.Scenario(scen.line, py_test);
+						final_scen = new pytest.Scenario(scen.line, scen.label, scen.feature);
+						final_scen.name = py_test;
+						if (py_test.split('[').length === 2){
+							final_scen.label += ' [' + py_test.split('[')[1];
+						}
+						
 						var type =  itemType.scenario;
 						if(final_scen.name === null){return;}
-						var t = new TestItem(final_scen.name, type, elem.path, elem.pythonPath, null, final_scen);
+						var t = new TestItem(final_scen.label, type, elem.path, elem.pythonPath, null, final_scen);
 						items.push(t);
 					}
 				});
@@ -387,12 +399,13 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	try{
 		this.action = actionTypes.busy;
 		this.running_scenarios = [];
+		this.view?.reveal(parent, {select:true, focus:true, expand: true});
 		this.get_running_scenarios(parent);
 		this.scenarios_to_run = Object.assign([], this.running_scenarios);
 		this.results.clear();
 
 
-			vscode.commands.executeCommand('bdd.expandAll');
+		vscode.commands.executeCommand('bdd.expandAll');
 		}catch{
 			this.action = actionTypes.idle;
 		}
@@ -402,6 +415,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		if(this.action !== actionTypes.idle){return;}
 		if(!item.isScenario){return;}
 		this.action = actionTypes.busy;
+		this.view?.reveal(item, {select:true, focus:true, expand: true});
 		this.debug_test(item.exec_str);
 	}
 
@@ -416,19 +430,57 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
 			// command output is in stdout
+			const stdout_all = stdout;
+
+			var stdout_bdd = '';
+			var match = stdout.match(/#########   Scenario Failed:(.|\r\n)*File:.*feature/);
+			if (match !== null){
+				stdout_bdd = match[0];
+			}
+
+			var show_prop:  string | undefined = vscode.workspace.getConfiguration().get("PytestBdd.output2show");
+			if (show_prop === undefined){
+				show_prop = '';
+			}
+			var show_prop_arr: string[] = show_prop.split(',');
+			var stdout_call_removed = false;
+			show_prop_arr.forEach(prop => {
+				var stdout_to_remove = '';
+				const pattern = '----* ' + prop + ' ----*\r\n(([^-].*\r\n)|(\r\n)*)*';
+				var match = stdout.match(pattern);
+				if (match !== null){
+					const last_line = match[0].split('\r\n')[match[0].split('\r\n').length-1];
+					stdout_to_remove = match[0].replace(last_line, '');
+					if( prop === "Captured stdout call"){
+						// stdout = stdout.replace(RegExp(stdout_to_remove, 'g'), stdout_bdd);
+						stdout = stdout.replace(stdout_to_remove, '');
+						stdout_call_removed = true;
+						
+					}
+					else{
+						stdout = stdout.replace(stdout_to_remove, '');
+					}
+				}
+			});
+			if (stdout_call_removed){
+				stdout += '\n' + stdout_bdd;
+			}
+
 			bdd_funcs.output.append(stdout);
+			// bdd_funcs.output.append(stdout_bdd);
 			bdd_funcs.output.show();
 			
 			tree.outputs.set(item.exec_str, stdout);
 			tree.results.set(item.exec_str, itemType.scenario);
-			if(stdout.indexOf('passed') >= 0){tree.results.set(item.exec_str, itemType.passedScenario);}
-			if(stdout.indexOf('skipped') >= 0){tree.results.set(item.exec_str, itemType.skippedScenario);}
-			if(stdout.indexOf('failed') >= 0){tree.results.set(item.exec_str, itemType.failedScenario);}
+
+			if(stdout_all.indexOf('passed') >= 0){tree.results.set(item.exec_str, itemType.passedScenario);}
+			if(stdout_all.indexOf('skipped') >= 0){tree.results.set(item.exec_str, itemType.skippedScenario);}
+			if(stdout_all.indexOf('failed') >= 0){tree.results.set(item.exec_str, itemType.failedScenario);}
 
 			var type =itemType.scenario;
-			if(stdout.indexOf('==== 1 passed') >= 0){type = itemType.passedScenario;}
-			if(stdout.indexOf('==== 1 skipped') >= 0){type = itemType.skippedScenario;}
-			if(stdout.indexOf('==== 1 failed') >= 0 || stdout.indexOf('==== 1 error') >= 0 ){type = itemType.failedScenario;}
+			if(stdout_all.indexOf('==== 1 passed') >= 0){type = itemType.passedScenario;}
+			if(stdout_all.indexOf('==== 1 skipped') >= 0){type = itemType.skippedScenario;}
+			if(stdout_all.indexOf('==== 1 failed') >= 0 || stdout.indexOf('==== 1 error') >= 0 ){type = itemType.failedScenario;}
 
 			item.type = type;
 
@@ -558,6 +610,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			bdd_funcs.output.show();		
 		}
 		this.view?.reveal(item, {select:true, focus:true, expand: true});
+	    this.go_to_source(item);
 	}
 }
 

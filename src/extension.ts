@@ -98,6 +98,7 @@ function init_test_explorer(testProv: TestItemProvider){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
 	testProv.coollected_tests = '';
+	testProv.action = actionTypes.idle;
 	testProv.collect_all_tests_async();
 	vscode.window.registerTreeDataProvider('pytest', testProv);
 	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
@@ -129,6 +130,8 @@ function init_test_explorer(testProv: TestItemProvider){
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.onlyBdd', () => {
 		testProv.switch_bdd_filter();
+		// vscode.commands.executeCommand('setContext', 'myMode', true);
+
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item) => {
 		testProv.item_selected(item);

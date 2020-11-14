@@ -1,8 +1,83 @@
 # Change Log
 All notable changes to the "bdd" extension will be documented in this file.
 
-## Version 0.1.5
-- Initial release
+## Version 0.3.2
+### New Features
+    Use Scenario name for labels in Test Explorer
+###  Bug Fixes
+	Use more special characters in Scenario name
+
+## Version 0.3.1
+###  Bug Fixes
+	Use of	;,',",’,& in Scenario name
+
+## Version 0.3.0
+###  Bug Fixes
+- Test Explorer, navigate on item selection
+- Test Explorer, item output configuration
+- Similar Feature test items 
+
+## Version 0.2.9
+###  Bug Fixes
+- Collect tests on refresh command
+
+## Version 0.2.8
+###  Bug Fixes
+- Incorrect parametrized scenarios in features name
+
+## Version 0.2.7
+###  Bug Fixes
+- add rootdir to test discovery
+
+## Version 0.2.6
+###  Bug Fixes
+- Incorrect parametrized scenarios name
+- go2source parametrized scenarios 
+
+## Version 0.2.5
+###  Bug Fixes
+- Run Scenario fixed
+
+## Version 0.2.4
+###  Bug Fixes
+- Scenario Outline Highlighting using <> notation
+
+## Version 0.2.3
+### New Features
+- Test Explorer redesigned
+- Delete Pytest Cache Command 
+
+
+## Version 0.2.2
+### Bug Fixes
+- minor fixes regarding file structure
+
+
+
+
+## Version 0.2.1
+### New Features
+- Create Step Definition  
+
+## Version 0.2.0
+### New Features
+- BDD Commands "run scenario", "debug scenario", "go to step definition" added to right click menu
+
+## Version 0.1.9
+### New Features
+- Support all pytest-bdd parsers
+
+## Version 0.1.8
+### New Features
+- Terminal scrolls to bottom while runnning a test
+- Show test path in output window while running a test from test explorer
+- Find bdd decorator References for two-line decorators
+- Redirecting from the feature bdd step to the step definition function for two-line decorators 
+- New view Container "BDD References"
+
+## Version 0.1.7
+### Bug Fixes
+- Find Bdd decorator References for "And" steps 
 
 ## Version 0.1.6
 ### New Features
@@ -14,59 +89,5 @@ All notable changes to the "bdd" extension will be documented in this file.
 - wrong redirection for tests with similar names 
 - common tests (no BDD) key combinations (ctr+shift+r/t) 
 
-## Version 0.1.7
-### Bug Fixes
-- Find Bdd decorator References for "And" steps 
-
-## Version 0.1.8
-### New Features
-- Terminal scrolls to bottom while runnning a test
-- Show test path in output window while running a test from test explorer
-- Find bdd decorator References for two-line decorators
-- Redirecting from the feature bdd step to the step definition function for two-line decorators 
-- New view Container "BDD References"
-
-## Version 0.1.9
-### New Features
-- Support all pytest-bdd parsers
-
-## Version 0.2.0
-### New Features
-- BDD Commands "run scenario", "debug scenario", "go to step definition" added to right click menu
-
-## Version 0.2.1
-### New Features
-- Create Step Definition  
-
-## Version 0.2.2
-### Bug Fixes
-- minor fixes regarding file structure
-
-## Version 0.2.3
-### New Features
-- Test Explorer redesigned
-- Delete Pytest Cache Command 
-
-## Version 0.2.4
-###  Bug Fixes
-- Scenario Outline Highlighting using <> notation
-
-## Version 0.2.5
-###  Bug Fixes
-- Run Scenario fixed
-
-## Version 0.2.6
-###  Bug Fixes
-- Incorrect parametrized scenarios name
-- go2source parametrized scenarios 
-
-## Version 0.2.7
-###  Bug Fixes
-- add rootdir to test discovery
-
-## Version 0.2.8
-###  Bug Fixes
-- Incorrect parametrized scenarios in features name
-
-
-
+## Version 0.1.5
+- Initial release
