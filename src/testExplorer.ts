@@ -10,7 +10,6 @@ import { parse, resolve } from 'path';
 import { SIGVTALRM, POINT_CONVERSION_COMPRESSED } from 'constants';
 import { get } from 'http';
 import * as lib from './mylib';
-import { Module } from 'module';
 
 export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private _item = new Map();
@@ -26,6 +25,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private only_bdd: boolean = false;
 	public coms: vscode.Disposable[] =[];
 	public coollected_tests: string = '';
+	public last_path: string = '';
 
 	constructor() {
 		
@@ -113,6 +113,20 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	getTreeItem(element: TestItem): vscode.TreeItem {
 		return element;
 	}
+	
+	private find_item(path: string, item: TestItem | undefined): TestItem {
+		var childs = this.getChildrenSync(item);
+		for (let index = 0; index < childs.length; index++) {
+			const child = childs[index];
+			if (child.path === path && item !== undefined){
+				return item;
+			} else if (path.indexOf(child.path) === 0) {
+				return this.find_item(path, child);
+			}
+		}
+		return new TestItem('', itemType.none, '');
+	}
+
 
 	private collect_all_tests(){
     	var root = vscode.workspace.rootPath;
@@ -273,7 +287,10 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				if (this.includes_tests_in_subdirs(p)){
 					var type =  itemType.folder;
 					var t = new TestItem(folder, type, p);
-					if(this.is_busy){t.collapsibleState = 2;}
+					if(this.is_busy){t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;}
+					if(this.last_path.indexOf(t.path + '/') === 0){
+						t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
+					}
 					items.push(t);
 				}
 			});
@@ -285,7 +302,16 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					var p = path + '/' + python;
 					var type =  itemType.python;
 					var t = new TestItem(python, type, p, p);
-					if(this.is_busy){t.collapsibleState = 2;}
+					if(this.is_busy){t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;}
+					if(this.last_path.indexOf(t.path) === 0){
+						t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
+					}
+					var features = this.get_features_in_python(t);
+					features.forEach(feature=>{
+						if(this.last_path.indexOf(feature.path) === 0){
+							t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
+						}
+					});
 					items.push(t);
 					var prom: Promise<boolean> = new Promise((resolve, reject) => {
 						this.save_python_tests_async(t);

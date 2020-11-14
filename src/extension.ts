@@ -4,7 +4,7 @@
 
 import * as vscode from 'vscode';
 import { legend, DocumentSemanticTokensProvider } from './scemanticToken';
-import { TestItemProvider, actionTypes} from './testExplorer';
+import { TestItemProvider, actionTypes, TestItem} from './testExplorer';
 import { RefItemProvider} from './RefsExplorer';
 import * as bdd_funcs from './bdd_funcs';
 import {create_step} from './new_step';
@@ -37,11 +37,11 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.find_references', () => {
 		bdd_funcs.find_references().then( results =>{
 			init_refs_explorer();
-			if (!isUndefined(results)){refsProv.results = results;}
+			if (results !== undefined){refsProv.results = results;}
 		}); 
 	});
     vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
-		init_test_explorer(testProv);
+		init_test_explorer(testProv, context);
 	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
@@ -68,13 +68,12 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(scemProv);
 
 	// Test Explorer	
-
-	init_test_explorer(testProv);
+	init_test_explorer(testProv, context);
 
 
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
 	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
-	
+
 	test_function();
 }
 
@@ -94,12 +93,16 @@ function init_refs_explorer(){
 
 }
 
-function init_test_explorer(testProv: TestItemProvider){
+function init_test_explorer(testProv: TestItemProvider, context: vscode.ExtensionContext){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
 	testProv.coollected_tests = '';
 	testProv.action = actionTypes.idle;
 	testProv.collect_all_tests_async();
+	var path: string|undefined = context.workspaceState.get('last_selected_path');
+	if (path !== undefined){
+		testProv.last_path = path;
+	}
 	vscode.window.registerTreeDataProvider('pytest', testProv);
 	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
 
@@ -110,7 +113,6 @@ function init_test_explorer(testProv: TestItemProvider){
 		testProv.view?.reveal(item, {expand:3}).then(x=>{
 			testProv.run_explorer_test_sync(item);
 		});
-
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.debugItem', (item) => {
 		testProv.debug_explorer_test(item);
@@ -133,7 +135,10 @@ function init_test_explorer(testProv: TestItemProvider){
 		// vscode.commands.executeCommand('setContext', 'myMode', true);
 
 	}));
-	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item) => {
+	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item: TestItem) => {
 		testProv.item_selected(item);
+		context.workspaceState.update('last_selected_path', item.path);
+		var val = context.workspaceState.get('last_selected_path');
+	
 	}));
 }
