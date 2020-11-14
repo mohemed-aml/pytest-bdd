@@ -35,15 +35,18 @@ export function exec_command(com: string){
 }
 
 export function find_references(){
-	return search_feature_files_for_refs().then( (recs)=>{
+	return search_feature_files_for_refs().then( (recs)=> {
 		var line = vscode.window.activeTextEditor?.selection.active.line;
-		if ( isUndefined(line)) {return;}
+		if ( line === undefined) {return;}
+		if (vscode.window.activeTextEditor?.selection.active.character === 0) {
+			line -= 1;
+		}
 		var doc = vscode.window.activeTextEditor?.document;
-		if ( isUndefined(doc)) {return;}
+		if ( doc === undefined) {return;}
 		var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
 
 		var text = dec;
-		if ( isUndefined(text)) {return;}
+		if (text === undefined) {return;}
 		if(text.indexOf(')') < 0){
 			
 			text = text.replace('+', '');
@@ -62,8 +65,7 @@ export function find_references(){
 
 		var results: Record[] = [];
 		recs.forEach(rec =>{
-			if(record_matches_step(rec_from_dec, rec.text))
-			{
+			if(record_matches_step(rec_from_dec, rec.text))	{
 				results.push(rec);
 			}
 		});
