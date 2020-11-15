@@ -163,22 +163,6 @@
 				}
 			},
 			{
-				"command": "bdd.collapseAll",
-				"title": "Collapse All",
-				"icon": {
-					"light": "resources/light/collapse_all.svg",
-					"dark": "resources/dark/collapse_all.svg"
-				}
-			},
-			{
-				"command": "bdd.expandAll",
-				"title": "Expand All",
-				"icon": {
-					"light": "resources/light/expand_all.svg",
-					"dark": "resources/dark/expand_all.svg"
-				}
-			},
-			{
 				"command": "bdd.onlyBdd",
 				"title": "BDD -> Switch BDD Filter",
 				"icon": {
@@ -213,6 +197,19 @@
 			{
 				"command": "bdd.delete_pytest_cache",
 				"title": "BDD -> Delete Pytest Cashe Files"
+			},
+			{
+				"command": "bdd.go2fileExplorer",
+				"title": "BDD -> Go to File Explorer"
+				,
+				"icon": {
+					"light": "resources/light/folder.svg",
+					"dark": "resources/dark/folder.svg"
+				}
+			},
+			{	
+				"command": "bdd.go2testExplorer",
+				"title": "BDD -> Go to Test Explorer"
 			}
 		],
 		"menus": {
@@ -241,6 +238,13 @@
 					"when": "resourceLangId == feature",
 					"command": "bdd.create_step",
 					"group": "BDD"
+				}
+			],
+			"explorer/context":[
+				{
+					"command": "bdd.go2testExplorer",
+					"title": "BDD -> Go to Test Explorer",
+					"group": "inline"
 				}
 			],
 			"commandPalette": [
@@ -279,6 +283,11 @@
 				},
 				{
 					"command": "bdd.debugItem",
+					"when": "view == pytest",
+					"group": "inline"
+				},
+				{
+					"command": "bdd.go2fileExplorer",
 					"when": "view == pytest",
 					"group": "inline"
 				}

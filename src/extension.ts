@@ -49,6 +49,15 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.delete_pytest_cache', () => {
 		bdd_funcs.delete_pytest_cache();
 	});
+	vscode.commands.registerCommand('bdd.go2fileExplorer', (item: TestItem) => {
+		vscode.commands.executeCommand("workbench.files.action.showActiveFileInExplorer");
+		vscode.commands.executeCommand("workbench.files.action.focusFilesExplorer");
+	});
+	vscode.commands.registerCommand('bdd.go2testExplorer', (item) => {
+		context.workspaceState.update('last_selected_path', item.path.replace('/c:', 'c:'));
+		vscode.commands.executeCommand('workbench.view.extension.test');
+	});
+	
 	// Completions Provider
 	const complsProv =vscode.languages.registerCompletionItemProvider('feature', {
 		provideCompletionItems(document: vscode.TextDocument, position: vscode.Position,
@@ -79,8 +88,6 @@ export function activate(context: vscode.ExtensionContext) {
 
 function init_refs_explorer(){
 	refsProv.coms.forEach(element => { element.dispose();});
-	// References Explorer	
-	// refsProv.view?.dispose();
 	
 	refsProv = new RefItemProvider();
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
@@ -96,16 +103,26 @@ function init_refs_explorer(){
 function init_test_explorer(testProv: TestItemProvider, context: vscode.ExtensionContext){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
-	testProv.coollected_tests = '';
-	testProv.action = actionTypes.idle;
-	testProv.collect_all_tests_async();
+
 	var path: string|undefined = context.workspaceState.get('last_selected_path');
 	if (path !== undefined){
 		testProv.last_path = path;
 	}
+
+	testProv.coollected_tests = '';
+	var collected_tests: string|undefined = context.workspaceState.get('collected_tests');
+	if (collected_tests !== undefined){
+		testProv.coollected_tests = collected_tests;
+	}
+
 	vscode.window.registerTreeDataProvider('pytest', testProv);
 	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
-
+	
+	testProv.action = actionTypes.idle;
+	testProv.collect_all_tests_async().then( text =>{
+		context.workspaceState.update('collected_tests', text);
+	});
+	
 	// Test Explorer TreeView Commands
 	testProv.coms.push(vscode.commands.registerCommand('bdd.runItem', (item) => {
 		if(testProv.action !== actionTypes.idle){return;}
@@ -124,21 +141,16 @@ function init_test_explorer(testProv: TestItemProvider, context: vscode.Extensio
 	testProv.coms.push(vscode.commands.registerCommand('bdd.stopDebuging', () => {
 		testProv.stopDebuging();
 	}));
-	testProv.coms.push(vscode.commands.registerCommand('bdd.collapseAll', () => {
-		testProv.collapseAll();
-	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.expandAll', () => {
 		testProv.expandAll();
 	}));
 	testProv.coms.push(vscode.commands.registerCommand('bdd.onlyBdd', () => {
 		testProv.switch_bdd_filter();
 		// vscode.commands.executeCommand('setContext', 'myMode', true);
-
 	}));
+
 	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item: TestItem) => {
 		testProv.item_selected(item);
 		context.workspaceState.update('last_selected_path', item.path);
-		var val = context.workspaceState.get('last_selected_path');
-	
 	}));
 }

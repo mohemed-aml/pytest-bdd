@@ -46,7 +46,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public includes_tests_in_subdirs(path: string | undefined ): boolean{
-		if(isUndefined(path)){ return false;}
+		if(path === undefined){ return false;}
 		var bool =  pytest.is_any_python_test_in_subdirs([path]);
 		if(this.only_bdd){
 			bool = bool && pytest.is_any_feature_in_subdirs([path]);
@@ -57,7 +57,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	public expandAll(){
 			var item = this.scenarios_to_run[0];
 
-			if(isUndefined(item)){return;}
+			if(item === undefined){return;}
 			item.type = itemType.loadingScenario;
 			
 			this.refreshItem(item);
@@ -103,7 +103,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		if(!this.state_is_idle()){return;}
 		this.only_bdd = !this.only_bdd;
 		this._onDidChangeTreeData .fire(undefined);
-		
 	}
 
 	refreshItem(item: TestItem): void {
@@ -114,12 +113,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		return element;
 	}
 	
-	private find_item(path: string, item: TestItem | undefined): TestItem {
+	public find_item(path: string, item: TestItem | undefined = undefined): TestItem {
 		var childs = this.getChildrenSync(item);
 		for (let index = 0; index < childs.length; index++) {
 			const child = childs[index];
-			if (child.path === path && item !== undefined){
-				return item;
+			if (child.path === path){
+				return child;
 			} else if (path.indexOf(child.path) === 0) {
 				return this.find_item(path, child);
 			}
@@ -135,9 +134,9 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			this.coollected_tests = pytest.collect_tests(root);
 		}
 	}
-	public collect_all_tests_async(){
+	public collect_all_tests_async(): Thenable<string>{
     	var root = vscode.workspace.rootPath;
-		if(!isUndefined(root))
+		if(root !== undefined)
 		{
 			var proms: Thenable<string>[] = [];
 			var paths = pytest.dirs_and_pythons_in_dir(root);
@@ -154,10 +153,10 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				bdd_funcs.output.show();
 				// console.log("Pytest-BDD: Test Discovery Completed!!!");
 				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
+				return this.coollected_tests;
 			});
-
-			
 		}
+		return Promise.resolve('');
 	}
 
 	private get_collected_tests_for_python(path: string): string [] {
@@ -612,7 +611,8 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public go_to_source(item: TestItem){
-		var line: number = isNull(item.scenario)?0:item.scenario.line;
+		if (item.type === itemType.folder) { return;}
+		var line: number = item.scenario === null?0:item.scenario.line;
 		bdd_funcs.show_doc(item.path, 1).then(te=>{
 			bdd_funcs.select_focus_line(te, line);
 		});
@@ -630,7 +630,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 	public item_selected(item: TestItem){
 		const out_text = this.outputs.get(item.exec_str);
-		if ( out_text !== "" && !isUndefined(out_text)){
+		if ( out_text !== "" && out_text !== undefined){
 			bdd_funcs.output.clear();
 			bdd_funcs.output.append(out_text);
 			bdd_funcs.output.show();		
