@@ -121,6 +121,7 @@ function init_test_explorer(testProv: TestItemProvider, context: vscode.Extensio
 	testProv.action = actionTypes.idle;
 	testProv.collect_all_tests_async().then( text =>{
 		context.workspaceState.update('collected_tests', text);
+		// testProv.coollected_tests = text;
 	});
 	
 	// Test Explorer TreeView Commands
