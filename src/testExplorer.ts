@@ -105,7 +105,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		this._onDidChangeTreeData .fire(undefined);
 	}
 
-	refreshItem(item: TestItem): void {
+	refreshItem(item: TestItem| undefined): void {
 		this._onDidChangeTreeData .fire(item);
 	}
 
@@ -194,7 +194,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				found = true;
 			}
 
-			if(line.indexOf('scenario_title')>=0 && path.indexOf('test_template')>=0){
+			if(line.indexOf('payment_deposits')>=0){
 				var x  = true;
 			}
 		}
@@ -244,6 +244,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	private get_collect_test_list(item: TestItem): string [] {
+		item.wall.set('collect_tests', '');
 		var tests: string [] = item.wall.get('collect_tests');
 		if(tests.length === 0){
 			if (this.coollected_tests.length === 0){
@@ -635,6 +636,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			bdd_funcs.output.append(out_text);
 			bdd_funcs.output.show();		
 		}
+		this.refreshItem(item)
 		this.view?.reveal(item, {select:true, focus:true, expand: true});
 	    this.go_to_source(item);
 	}

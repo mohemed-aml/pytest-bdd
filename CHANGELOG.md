@@ -1,6 +1,12 @@
 # Change Log
 All notable changes to the "bdd" extension will be documented in this file.
 
+## Version 0.3.3
+### New Features
+    Open test file in Explorer (folder icon in test explorer)
+###  Bug Fixes
+	Refresh test explorer did not incude new testss
+
 ## Version 0.3.2
 ### New Features
     Use Scenario name for labels in Test Explorer

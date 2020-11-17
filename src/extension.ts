@@ -55,6 +55,7 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 	vscode.commands.registerCommand('bdd.go2testExplorer', (item) => {
 		context.workspaceState.update('last_selected_path', item.path.replace('/c:', 'c:'));
+		testProv.refreshItem(undefined);
 		vscode.commands.executeCommand('workbench.view.extension.test');
 	});
 	
@@ -77,8 +78,7 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(scemProv);
 
 	// Test Explorer	
-	init_test_explorer(testProv, context);
-
+	init_test_explorer(testProv, context, true);
 
 	vscode.window.registerTreeDataProvider('bdd_refs', refsProv);
 	refsProv.view = vscode.window.createTreeView("bdd_refs", {treeDataProvider: refsProv, showCollapseAll: true});
@@ -100,7 +100,9 @@ function init_refs_explorer(){
 
 }
 
-function init_test_explorer(testProv: TestItemProvider, context: vscode.ExtensionContext){
+function init_test_explorer(testProv: TestItemProvider, 
+							context: vscode.ExtensionContext,
+							load_collected_tests: boolean = false ){
 	testProv.coms.forEach(element => {element.dispose();});
 	testProv.view?.dispose();
 
@@ -110,9 +112,11 @@ function init_test_explorer(testProv: TestItemProvider, context: vscode.Extensio
 	}
 
 	testProv.coollected_tests = '';
-	var collected_tests: string|undefined = context.workspaceState.get('collected_tests');
-	if (collected_tests !== undefined){
-		testProv.coollected_tests = collected_tests;
+	if (load_collected_tests){
+		var collected_tests: string|undefined = context.workspaceState.get('collected_tests');
+		if (collected_tests !== undefined){
+			testProv.coollected_tests = collected_tests;
+		}
 	}
 
 	vscode.window.registerTreeDataProvider('pytest', testProv);
