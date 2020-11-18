@@ -327,7 +327,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			features.forEach(feature=>{
 				var type =  itemType.feature;
 				var t = new TestItem(feature.name, type, feature.path, elem.path, feature.path);
-				t.collapsibleState=2;
+				t.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
 				items.push(t);
 				t.wall.set('collect_tests', elem.wall.get('collect_tests'));
 				t.wall.set('duplicates', elem.wall.get('duplicates'));

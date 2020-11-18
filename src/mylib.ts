@@ -46,7 +46,7 @@ export function exec_command_sync(com: string): string {
     var stdout;
     try{
         const execSync = require('child_process').execSync;
-        const stdout = execSync(com);
+        stdout = execSync(com);
     }catch (err){
         // console.error(err);
         stdout =  err.stdout;

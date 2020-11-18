@@ -41,7 +41,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}); 
 	});
     vscode.commands.registerCommand('bdd.refreshTestTreeView', () => {
-		init_test_explorer(testProv, context);
+		refresf_test_explorer(testProv, context);
 	});
 	vscode.commands.registerCommand('bdd.create_step', () => {
 		create_step();
@@ -99,7 +99,18 @@ function init_refs_explorer(){
 	}));
 
 }
+function refresf_test_explorer(testProv: TestItemProvider, 
+							context: vscode.ExtensionContext,
+							load_collected_tests: boolean = false ){
 
+	testProv.view?.dispose();
+	testProv.coollected_tests = '';
+	testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});		
+	testProv.collect_all_tests_async().then( text =>{
+		context.workspaceState.update('collected_tests', text);
+	});
+	
+}
 function init_test_explorer(testProv: TestItemProvider, 
 							context: vscode.ExtensionContext,
 							load_collected_tests: boolean = false ){
