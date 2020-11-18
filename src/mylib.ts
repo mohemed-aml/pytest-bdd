@@ -42,8 +42,10 @@ export function read_file(filename: string): string{
 }
 
 export function exec_command_sync(com: string): string {
+    console.log("exec_com_sync: " + com);
     const execSync = require('child_process').execSync;
     const stdout = execSync(com);
+
     return new TextDecoder("utf-8").decode(stdout);
 }
 
@@ -56,6 +58,7 @@ export function names_in_dir(path: string): string[]{
 export async function exec_com_async(com: string) {
     const util = require('util');
     const exec = util.promisify(require('child_process').exec);  
+    console.log("exec_com_async: " + com);
     try {
         const { stdout, stderr } = await exec(com);
         return stdout;

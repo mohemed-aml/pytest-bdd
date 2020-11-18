@@ -464,7 +464,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				stdout_bdd = match[0];
 			}
 
-			var show_prop:  string | undefined = vscode.workspace.getConfiguration().get("PytestBdd.output2show");
+			var show_prop:  string | undefined = vscode.workspace.getConfiguration().get("PytestBdd.output2remove");
 			if (show_prop === undefined){
 				show_prop = '';
 			}
@@ -636,7 +636,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			bdd_funcs.output.append(out_text);
 			bdd_funcs.output.show();		
 		}
-		this.refreshItem(item)
+		this.refreshItem(item);
 		this.view?.reveal(item, {select:true, focus:true, expand: true});
 	    this.go_to_source(item);
 	}

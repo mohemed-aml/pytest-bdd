@@ -320,12 +320,12 @@
 					"default": "Parser",
 					"description": "Specifies the pytest-bdd step parameter parser. [\"parse\", \"cfparse\", \"re\"]"
 				},
-				"PytestBdd.output2show": {
+				"PytestBdd.output2remove": {
 					"type": [
 						"string"
 					],
-					"default": "all",
-					"description": "Specifies the pytest-bdd step parameter parser. [\"all\", \"basic\", \"stdout\", \"stderr\", \"stdlog\", \"stdbdd\"]"
+					"default": "Captured stdout call",
+					"description": "Logging Blocks to remove from output. [\"Captured stdout setup\", \"Captured stdout call\"]"
 				}
 			}
 		}
