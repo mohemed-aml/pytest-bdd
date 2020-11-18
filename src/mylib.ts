@@ -43,9 +43,14 @@ export function read_file(filename: string): string{
 
 export function exec_command_sync(com: string): string {
     console.log("exec_com_sync: " + com);
-    const execSync = require('child_process').execSync;
-    const stdout = execSync(com);
-
+    var stdout;
+    try{
+        const execSync = require('child_process').execSync;
+        const stdout = execSync(com);
+    }catch (err){
+        // console.error(err);
+        stdout =  err.stdout;
+    };
     return new TextDecoder("utf-8").decode(stdout);
 }
 
