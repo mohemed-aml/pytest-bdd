@@ -127,12 +127,13 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 
-	private collect_all_tests(){
+	public collect_all_tests(): string{
     	var root = vscode.workspace.rootPath;
-		if(!isUndefined(root))
+		if(root !== undefined)
 		{
 			this.coollected_tests = pytest.collect_tests(root);
 		}
+		return this.coollected_tests
 	}
 	public collect_all_tests_async(): Thenable<string>{
     	var root = vscode.workspace.rootPath;
@@ -146,6 +147,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			});
 
 			return Promise.all(proms).then(prs => {
+				this.coollected_tests = '';
 				prs.forEach(text=>{
 					this.coollected_tests += text;
 				});
