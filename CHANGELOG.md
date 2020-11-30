@@ -1,6 +1,10 @@
 # Change Log
 All notable changes to the "bdd" extension will be documented in this file.
 
+## Version 0.3.4
+###  Bug Fixes
+	Test explorer refresh bugs
+
 ## Version 0.3.3
 ### New Features
     Open test file in Explorer (folder icon in test explorer)
