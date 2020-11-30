@@ -152,7 +152,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					this.coollected_tests += text;
 				});
 				bdd_funcs.output.append("Pytest-BDD: Test Discovery Completed!!!\n");
-				bdd_funcs.output.show();
+				// bdd_funcs.output.show();
 				// console.log("Pytest-BDD: Test Discovery Completed!!!");
 				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
 				return this.coollected_tests;

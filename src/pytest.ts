@@ -8,7 +8,7 @@ import * as bdd_funcs from './bdd_funcs';
 export function collect_test_list(path: string|undefined|null): string[] {
     if(path ===undefined || path === null){ return [];}
     var text = collect_tests(path);
-    var regs = text.match(/<Function\s[\w|\[|\]]*>/g);
+    var regs = text.match(/<Function\s\w.*>/g);
     var tests: string[] = [];
     regs?.forEach(reg => {
         tests.push(reg.replace(/<Function\s/,'').replace('>', ''));
