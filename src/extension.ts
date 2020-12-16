@@ -103,18 +103,15 @@ function init_refs_explorer(){
 }
 function refresf_test_explorer(testProv: TestItemProvider, 
 							   context: vscode.ExtensionContext){
-
-	testProv.coollected_tests = '';
-	testProv.refreshItem(undefined);
-
-	testProv.collect_all_tests_async().then( text =>{
+	
+	var prom = testProv.collect_all_tests_async().then( text =>{
+		vscode.window.showInformationMessage("Pytest-BDD: Test Discovery Completed!");
 		testProv.coollected_tests = text;
+		testProv.clear_results();
 		testProv.refreshItem(undefined);
 		context.workspaceState.update('collected_tests', text);
-	
-		// testProv.view?.dispose();
-		// testProv.view = vscode.window.createTreeView("pytest", {treeDataProvider: testProv, showCollapseAll: true});
 	});
+	vscode.window.setStatusBarMessage('Refreshing Test Explorer...', prom);
 	
 }
 function init_test_explorer(testProv: TestItemProvider, 

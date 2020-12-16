@@ -34,6 +34,11 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private onActiveEditorChanged(): void {
 	}
 
+	public clear_results(){
+		this.running_scenarios = []
+		this.results.clear();
+	}
+
 	public state_is_idle(){
 		return this.action === actionTypes.idle;
 	}
@@ -71,7 +76,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			if(it.exec_str === item.exec_str){type = itemType.loadingScenario;}
 		}
 
-		if(!isUndefined(this.results.get(item.exec_str))){
+		if(this.results.get(item.exec_str) !== undefined){
 			type = this.results.get(item.exec_str);
 		}
 		return type;
@@ -152,9 +157,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					this.coollected_tests += text;
 				});
 				bdd_funcs.output.append("Pytest-BDD: Test Discovery Completed!!!\n");
-				// bdd_funcs.output.show();
-				// console.log("Pytest-BDD: Test Discovery Completed!!!");
-				// vscode.window.setStatusBarMessage("Pytest-BDD: Test Discovery Completed!");
 				return this.coollected_tests;
 			});
 		}
@@ -261,6 +263,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	private get_scenarios_in_python(item: TestItem): pytest.Scenario [] {
+		item.wall.set('collect_tests', '');
 		var tests: pytest.Scenario [] = item.wall.get('python_tests');
 		if(isUndefined(tests)){
 			tests = pytest.scenarios_in_python(item.path);
@@ -361,6 +364,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 						var type =  itemType.scenario;
 						if(final_scen.name === null){continue;}
 						var t = new TestItem(final_scen.name, type, elem.path, elem.path, null, final_scen);
+						t.type = this.get_test_type(t)
 						items.push(t);
 						break;
 					}
@@ -400,8 +404,10 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 						}
 						
 						var type =  itemType.scenario;
+						
 						if(final_scen.name === null){return;}
 						var t = new TestItem(final_scen.label, type, elem.path, elem.pythonPath, null, final_scen);
+						t.type = this.get_test_type(t)
 						items.push(t);
 					}
 				});
@@ -424,16 +430,14 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	public run_explorer_test_sync(parent: TestItem){
-	try{
-		this.action = actionTypes.busy;
-		this.running_scenarios = [];
-		this.view?.reveal(parent, {select:true, focus:true, expand: true});
-		this.get_running_scenarios(parent);
-		this.scenarios_to_run = Object.assign([], this.running_scenarios);
-		this.results.clear();
-
-
-		vscode.commands.executeCommand('bdd.expandAll');
+		try{
+			this.action = actionTypes.busy;
+			this.running_scenarios = [];
+			this.view?.reveal(parent, {select:true, focus:true, expand: true});
+			this.get_running_scenarios(parent);
+			this.scenarios_to_run = Object.assign([], this.running_scenarios);
+			this.results.clear();
+			vscode.commands.executeCommand('bdd.expandAll');
 		}catch{
 			this.action = actionTypes.idle;
 		}
