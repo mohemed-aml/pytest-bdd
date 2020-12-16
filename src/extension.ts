@@ -111,7 +111,7 @@ function refresf_test_explorer(testProv: TestItemProvider,
 		testProv.refreshItem(undefined);
 		context.workspaceState.update('collected_tests', text);
 	});
-	vscode.window.setStatusBarMessage('Refreshing Test Explorer...', prom);
+	vscode.window.setStatusBarMessage('Pytest-BDD: Refreshing Test Explorer...', prom);
 	
 }
 function init_test_explorer(testProv: TestItemProvider, 
@@ -164,9 +164,13 @@ function init_test_explorer(testProv: TestItemProvider,
 	testProv.coms.push(vscode.commands.registerCommand('bdd.expandAll', () => {
 		testProv.expandAll();
 	}));
+
 	testProv.coms.push(vscode.commands.registerCommand('bdd.onlyBdd', () => {
 		testProv.switch_bdd_filter();
-		// vscode.commands.executeCommand('setContext', 'myMode', true);
+	}));
+
+	testProv.coms.push(vscode.commands.registerCommand('bdd.refreshTestItem', (item) => {
+		testProv.refreshItem(item)
 	}));
 
 	testProv.coms.push(vscode.commands.registerCommand('bdd.item_selected', (item: TestItem) => {

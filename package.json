@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.3.4",
+	"version": "0.3.5",
 	"icon": "resources/main.png",
 	"repository": {
 		"type": "git",
@@ -131,14 +131,6 @@
 				}
 			},
 			{
-				"command": "bdd.go2source",
-				"title": "Go To Source",
-				"icon": {
-					"light": "resources/light/file.svg",
-					"dark": "resources/dark/file.svg"
-				}
-			},
-			{
 				"command": "bdd.go2Reference",
 				"title": "Go To Reference",
 				"icon": {
@@ -196,7 +188,7 @@
 			},
 			{
 				"command": "bdd.delete_pytest_cache",
-				"title": "BDD -> Delete Pytest Cashe Files"
+				"title": "BDD -> Delete Pytest Cache Files"
 			},
 			{
 				"command": "bdd.go2fileExplorer",
@@ -256,10 +248,7 @@
 					"command": "bdd.debugItem",
 					"when": "false"
 				},
-				{
-					"command": "bdd.go2source",
-					"when": "false"
-				},
+	
 				{
 					"command": "bdd.go2Reference",
 					"when": "false"
@@ -272,7 +261,7 @@
 					"group": "inline"
 				},
 				{
-					"command": "bdd.go2source",
+					"command": "bdd.go2fileExplorer",
 					"when": "view == pytest",
 					"group": "inline"
 				},
@@ -283,11 +272,6 @@
 				},
 				{
 					"command": "bdd.debugItem",
-					"when": "view == pytest",
-					"group": "inline"
-				},
-				{
-					"command": "bdd.go2fileExplorer",
 					"when": "view == pytest",
 					"group": "inline"
 				}
