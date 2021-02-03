@@ -550,7 +550,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				   "--log-file-format", "%(asctime)s-[%(levelname)8s]-%(message)s-(%(filename)s:%(lineno)s)",
 				   "--log-file-date-format", "%Y-%m-%d_%H:%M:%S",
 				   "--debug",
-				   "--no-print-logs",
+				//    "--no-print-logs",
 				   exec_str,
 				],
 

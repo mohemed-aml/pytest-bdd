@@ -43,6 +43,16 @@
 				"when": "editorTextFocus"
 			},
 			{
+				"command": "bdd.run_file",
+				"key": "ctrl+shift+e ctrl+shift+r",
+				"when": "editorTextFocus"
+			},
+			{
+				"command": "bdd.debug_file",
+				"key": "ctrl+shift+e ctrl+shift+t",
+				"when": "editorTextFocus"
+			},
+			{
 				"command": "bdd.run_scenario",
 				"key": "ctrl+shift+r",
 				"when": "editorTextFocus"
@@ -156,7 +166,7 @@
 			},
 			{
 				"command": "bdd.onlyBdd",
-				"title": "BDD -> Switch BDD Filter",
+				"title": "Pytest-BDD -> Switch BDD Filter",
 				"icon": {
 					"light": "resources/light/bdd_str.svg",
 					"dark": "resources/dark/bdd_str.svg"
@@ -164,35 +174,44 @@
 			},
 			{
 				"command": "bdd.search_for_steps",
-				"title": "BDD -> Refresh BDD Step Completions"
+				"title": "Pytest-BDD -> Refresh BDD Step Completions"
 			},
 			{
 				"command": "bdd.find_references",
-				"title": "BDD -> Find References"
+				"title": "Pytest-BDD -> Find References"
+			},
+			{
+				"command": "bdd.run_file",
+				"title": "Pytest-BDD -> Run File"
+			},
+			{
+				"command": "bdd.debug_file",
+				"title": "Pytest-BDD -> Debug File"
 			},
 			{
 				"command": "bdd.run_scenario",
-				"title": "BDD -> Run Scenario"
+				"title": "Pytest-BDD -> Run Scenario"
+			},
+
+			{
+				"command": "bdd.debug_scenario",
+				"title": "Pytest-BDD -> Debug Scenario"
 			},
 			{
 				"command": "bdd.go2def",
-				"title": "BDD -> Step Definition"
-			},
-			{
-				"command": "bdd.debug_scenario",
-				"title": "BDD -> Debug Scenario"
+				"title": "Pytest-BDD -> Step Definition"
 			},
 			{
 				"command": "bdd.create_step",
-				"title": "BDD -> Create Step"
+				"title": "Pytest-BDD -> Create Step"
 			},
 			{
 				"command": "bdd.delete_pytest_cache",
-				"title": "BDD -> Delete Pytest Cache Files"
+				"title": "Pytest-BDD -> Delete Pytest Cache Files"
 			},
 			{
 				"command": "bdd.go2fileExplorer",
-				"title": "BDD -> Go to File Explorer"
+				"title": "Pytest-BDD -> Go to File Explorer"
 				,
 				"icon": {
 					"light": "resources/dark/folder_green.svg",
@@ -201,7 +220,7 @@
 			},
 			{	
 				"command": "bdd.go2testExplorer",
-				"title": "BDD -> Go to Test Explorer"
+				"title": "Pytest-BDD -> Go to Test Explorer"
 			}
 		],
 		"menus": {
@@ -209,6 +228,16 @@
 				{
 					"when": "resourceLangId == python",
 					"command": "bdd.find_references",
+					"group": "BDD"
+				},
+				{
+					"when": "resourceLangId == python",
+					"command": "bdd.run_file",
+					"group": "BDD"
+				},
+				{
+					"when": "resourceLangId == python",
+					"command": "bdd.debug_file",
 					"group": "BDD"
 				},
 				{
@@ -235,7 +264,7 @@
 			"explorer/context":[
 				{
 					"command": "bdd.go2testExplorer",
-					"title": "BDD -> Go to Test Explorer",
+					"title": "Pytest-BDD -> Go to Test Explorer",
 					"group": "inline"
 				}
 			],

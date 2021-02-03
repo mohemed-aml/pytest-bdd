@@ -28,6 +28,12 @@ export function activate(context: vscode.ExtensionContext) {
 	vscode.commands.registerCommand('bdd.go2def', () => {
 		bdd_funcs.go_to_step_definition(searchDecs.step_decs);
 	});
+	vscode.commands.registerCommand('bdd.run_file', () => {
+		bdd_funcs.run_file();
+	});
+	vscode.commands.registerCommand('bdd.debug_file', () => {
+		bdd_funcs.debug_file();
+	});
 	vscode.commands.registerCommand('bdd.run_scenario', () => {
 		bdd_funcs.run_scenario();
 	});

@@ -84,9 +84,21 @@ export function find_references(){
 	});
 }
 
+export function debug_file(){
+	run_file(true);
+}
+
 export function debug_scenario(){
 	run_scenario(true);
 }
+
+export function run_file(debug=false){
+	var filename = vscode.window.activeTextEditor?.document.uri.path;
+	if ( filename != undefined){
+		run_or_debug(filename, debug);
+	}
+}
+
 
 export function run_scenario(debug=false){
 	// Get step text from the active text editor
