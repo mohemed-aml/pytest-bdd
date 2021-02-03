@@ -92,12 +92,12 @@ export function run_scenario(debug=false){
 	// Get step text from the active text editor
 	var line_num = vscode.window.activeTextEditor?.selection.start.line;
 	var filename = vscode.window.activeTextEditor?.document.uri.path;
-	if (isUndefined(line_num)){return;} 
+	if (line_num == undefined){return;} 
 	
 	do {
 		
 		var step = vscode.window.activeTextEditor?.document.lineAt(line_num);
-		if (isUndefined(step)){	return;	}
+		if (step == undefined){	return;	}
 		line_num -= 1;
 	} while( line_num >=0 && step?.text.indexOf('Scenario') < 0);
 	// Go to step definition
@@ -477,7 +477,7 @@ export function delete_pytest_cache(){
 	return new Promise((resolve, reject) => {
 		var term = vscode.window.createTerminal('Delete Pytest Cche');
 		term.sendText("Get-ChildItem -Filter '*.pyc' -Force -Recurse | Remove-Item -Force");
-		resolve();
+		resolve(true);
 	});
 
 }

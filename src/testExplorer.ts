@@ -194,11 +194,13 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 			line_path = packag + module.trim();
 			line_path = line_path.replace(/\\/g, '/').replace(/\/\//g, '/').replace('C:', 'c:').trim();
-			if(line_path === path){
+
+			// if(line_path === path){
+			if(path.indexOf(line_path) >= 0 && line_path.length > 0){
 				found = true;
 			}
 
-			if(line.indexOf('payment_deposits')>=0){
+			if(line.indexOf('externalgame.py')>=0){
 				var x  = true;
 			}
 		}
