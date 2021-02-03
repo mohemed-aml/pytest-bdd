@@ -2,6 +2,13 @@
 All notable changes to the "bdd" extension will be documented in this file.
 
 
+## Version 0.3.6
+### New Features
+	Run File
+	Debug File 
+###  Bug Fixes
+	Test explorer - pytest collection paths
+
 ## Version 0.3.5
 ### New Features
 	Improved Test Exploring 

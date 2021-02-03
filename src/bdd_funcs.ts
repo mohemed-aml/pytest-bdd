@@ -302,7 +302,7 @@ export function get_completions(search: Search, starting: string): vscode.Comple
 		if(!completion_text.toLocaleLowerCase().startsWith(starting.toLowerCase().trim())){return;}
 		
 		completion_text = completion_text.slice(starting.length);
-		
+
 		const snip = new vscode.CompletionItem(completion_text);
 		var insert_text = completion_text;
 		snip.insertText = new vscode.SnippetString(insert_text);

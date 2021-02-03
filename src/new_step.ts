@@ -25,7 +25,8 @@ export function create_step(){
     const parser_text = "(" + parser + "(\'";
     bdd_text = bdd_text.replace(/^Then /, "@then" + parser_text)
                .replace(/^When /, "@when" + parser_text)
-               .replace(/^Given /, "@given" + parser_text);
+               .replace(/^Given /, "@given" + parser_text)
+               .replace(/^And /, "@replace_this" + parser_text);
 
     params?.forEach(param =>{
         var val = param.replace('"', '\{').replace('"', '\}');
