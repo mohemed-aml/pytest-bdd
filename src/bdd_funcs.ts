@@ -238,7 +238,8 @@ export function format_test_name(name: string, removeminus=true, lowercase=true)
 		.replace(/\+/gi, '').replace(/\*/gi, '')
 		.replace(/\^/gi, '').replace(/\$/gi, '')
 		.replace(/\€/gi, '').replace(/\./gi, '')
-		.replace(/\?/gi, '').replace(/\//gi, '');
+		.replace(/\?/gi, '').replace(/\//gi, '')
+		.replace(/-/gi, '');
 }
 
 export function format_test_path(path: string): string{

@@ -174,9 +174,10 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var packag = '';
 		for (let i = 0; i < lines.length; i++) {
 			const line = lines[i];
-			
+			var func = '';
 			if( found && (line.indexOf('Function') < 0)){
-				return results;
+				// return results;
+				found = false;
 			}
 
 			if(found){
@@ -188,19 +189,28 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			}
 
 			if(line.indexOf('Module') >= 0){
-				module = line.replace('<Module', '').replace('>', '');
+				module = line.replace('<Module', '').replace('>', '').trim();
 				if (!module.startsWith('  ')){packag = root;}
 			}
 
-			line_path = packag + module.trim();
+			if(line.indexOf('Function') >= 0){
+				func = line.replace('<Function', '').replace('>', '');
+				
+			}
+
+			line_path = module;
 			line_path = line_path.replace(/\\/g, '/').replace(/\/\//g, '/').replace('C:', 'c:').trim();
 
 			// if(line_path === path){
-			if(path.indexOf(line_path) >= 0 && line_path.length > 0){
+			if(path.indexOf(line_path) >= 0 && module.length > 0 
+				&& path.indexOf(line_path) + line_path.length == path.length){
+				var x1 = path.indexOf(line_path);
+				var x2 = line_path.length;
+				var x3 = path.length
 				found = true;
 			}
 
-			if(line.indexOf('externalgame.py')>=0){
+			if(line.indexOf('big event not triggered')>=0){
 				var x  = true;
 			}
 		}
