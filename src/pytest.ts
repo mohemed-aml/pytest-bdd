@@ -172,13 +172,18 @@ export function duplicates_in_python(path: string|null): Duplicate[] {
     var regs = text.match(rx); 
     
     regs?.forEach(reg => {
+        try{
         var featurePath = path.slice(0, path.lastIndexOf('/'));
         var regarr = reg.match(/["|'][^, ][^,]*["|']/g);
-        if(isNull(regarr)){return;}
+        if(regarr == null || regarr == undefined 
+            ||  Array.from(regarr)[0].split(',')[0] == undefined
+            ||  Array.from(regarr)[1].split(',')[0] == undefined)
+            {return;}
         var rel_path = Array.from(regarr)[0].split(',')[0].replace(/['|"]/g, '').trim();
         var oldName = Array.from(regarr)[1].replace(/['|"]/g, '').trim();
     
         regarr = reg.match(/def\s{1,}\w*\s*\(/g);
+        if(regarr == undefined){return;}
         var newName = regarr?.toString().replace('def', '').replace('(', '').trim();
     
         rel_path.match(/\.\.\//g)?.forEach( rep => {
@@ -187,9 +192,10 @@ export function duplicates_in_python(path: string|null): Duplicate[] {
 
         var pathToAppend =  rel_path.match(/\/[^\.].*/);
         featurePath += pathToAppend;
-        if(isUndefined(newName)){return;}
+        if(newName == undefined){return;}
         var d = new Duplicate(newName, oldName, featurePath);
         dupls.push(d);
+        } catch{}
     });
     return dupls;
 }

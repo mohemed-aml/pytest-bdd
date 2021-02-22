@@ -204,9 +204,6 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			// if(line_path === path){
 			if(path.indexOf(line_path) >= 0 && module.length > 0 
 				&& path.indexOf(line_path) + line_path.length == path.length){
-				var x1 = path.indexOf(line_path);
-				var x2 = line_path.length;
-				var x3 = path.length
 				found = true;
 			}
 
