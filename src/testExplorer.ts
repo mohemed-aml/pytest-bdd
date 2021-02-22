@@ -221,14 +221,14 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			if(item.pythonPath === null){ return [];}
 			var py_tests = this.get_collected_tests_for_python(item.pythonPath);
 			item.wall.set('collect_tests', py_tests);
-			resolve();
+			resolve(true);
 		}));
 
 		proms.push(new Promise((resolve, reject) => {
 			if(item.pythonPath === null){ return [];}
 			var python_tests = pytest.scenarios_in_python(item.pythonPath);
 			item.wall.set('python_tests', python_tests);
-			resolve();
+			resolve(true);
 		}));
 
 		if(item.isPython){
@@ -236,7 +236,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 				if(item.pythonPath === null){ return [];}
 				var features = pytest.features_in_python(item.pythonPath);
 				item.wall.set('features', features);
-				resolve();
+				resolve(true);
 			}));
 		}
 
@@ -244,7 +244,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			if(item.pythonPath === null){ return [];}
 			var duplicates = pytest.duplicates_in_python(item.pythonPath);
 			item.wall.set('duplicates', duplicates);
-			resolve();
+			resolve(true);
 		}));
 	}
 
