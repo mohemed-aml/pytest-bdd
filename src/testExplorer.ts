@@ -465,8 +465,8 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 		var exec = require('child_process').exec;
 		var tree = this;
 		
-		// var root = vscode.workspace.rootPath;
-		// comm = 'cd ' + root + ' & ' + comm;
+		var root = vscode.workspace.rootPath;
+		comm = 'cd ' + root + ' & ' + comm;
 
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {
