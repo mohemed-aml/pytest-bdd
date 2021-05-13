@@ -2,10 +2,13 @@
 All notable changes to the "bdd" extension will be documented in this file.
 
 
+## Version 0.3.9
+###  Bug Fixes
+	Test explorer - paths with spaces - fix for test explorer
+
 ## Version 0.3.8
 ###  Bug Fixes
 	Test explorer - paths with spaces
-
 
 ## Version 0.3.7
 ###  Bug Fixes
