@@ -461,12 +461,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 	private exec_command(item: TestItem): Thenable<boolean>{
-		var comm = 'pytest ' + item.exec_str;
+		var comm = 'pytest "' + item.exec_str + '"';
 		var exec = require('child_process').exec;
 		var tree = this;
 		
-		var root = vscode.workspace.rootPath;
-		comm = 'cd ' + root + ' & ' + comm;
+		// var root = vscode.workspace.rootPath;
+		// comm = 'cd ' + root + ' & ' + comm;
 
 		var prom: Promise<boolean> = new Promise((resolve, reject) => {
 			exec(comm, tree, function(error: string, stdout: string, stderr: string) {

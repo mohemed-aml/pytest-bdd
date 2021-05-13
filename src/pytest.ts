@@ -31,7 +31,7 @@ export function collect_test_list_async(path: string|undefined|null): Thenable<s
 
 export function collect_tests(path: string): string {
     var root = vscode.workspace.rootPath;
-    var com = "pytest --collect-only  --continue-on-collection-errors " + path + ' --rootdir=' + root;
+    var com = 'pytest --collect-only  --continue-on-collection-errors "' + path + '" --rootdir="' + root + '"';
     console.log("collect_tests: " + path)
     return lib.exec_command_sync(com);
 }
