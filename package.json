@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.3.9",
+	"version": "0.3.10",
 	"icon": "resources/main.png",
 	"repository": {
 		"type": "git",
@@ -128,16 +128,25 @@
 				"command": "bdd.runItem",
 				"title": "Run Selected Item",
 				"icon": {
-					"light": "resources/light/run.svg",
-					"dark": "resources/dark/run.svg"
+					"light": "resources/dark/run.png",
+					"dark": "resources/dark/run.png"
+				}
+			},
+			{
+				"command": "bdd.go2fileExplorer",
+				"title": "Pytest-BDD -> Go to File Explorer"
+				,
+				"icon": {
+					"light": "resources/dark/folder_green.png",
+					"dark": "resources/dark/folder_green.png"
 				}
 			},
 			{
 				"command": "bdd.debugItem",
 				"title": "Debug Selected Item",
 				"icon": {
-					"light": "resources/light/bug.svg",
-					"dark": "resources/dark/bug.svg"
+					"light": "resources/dark/bug.png",
+					"dark": "resources/dark/bug.png"
 				}
 			},
 			{
@@ -208,15 +217,6 @@
 			{
 				"command": "bdd.delete_pytest_cache",
 				"title": "Pytest-BDD -> Delete Pytest Cache Files"
-			},
-			{
-				"command": "bdd.go2fileExplorer",
-				"title": "Pytest-BDD -> Go to File Explorer"
-				,
-				"icon": {
-					"light": "resources/dark/folder_green.svg",
-					"dark": "resources/dark/folder_green.svg"
-				}
 			},
 			{	
 				"command": "bdd.go2testExplorer",
