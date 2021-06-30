@@ -7,6 +7,7 @@
 <h2>Quick Start</h2>
 <ul>
  <li> <h3> The extension is activated when a feature or python file is opened </h3></li> 
+ <li> <h3> Find a sample repository [here](https://gitlab.com/vtenentes/pytest-bdd/uploads/b8a35808c24907e984fee8aac050921f/sample_repo.zip) </h3></li> 
 </ul>
 <br>
 <h2>Features</h2>
