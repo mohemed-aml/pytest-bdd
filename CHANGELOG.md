@@ -1,6 +1,11 @@
 # Change Log
 All notable changes to the "bdd" extension will be documented in this file.
 
+
+## Version 0.3.12
+###  Bug Fixes
+	Test explorer - fix for parsing scenarios("./features/single.feature")
+
 ## Version 0.3.11
 	Add a sample repository to the readme file
 
