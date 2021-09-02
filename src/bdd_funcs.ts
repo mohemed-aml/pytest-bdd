@@ -34,50 +34,111 @@ export function exec_command(com: string){
 	});
 }
 
-export function find_references(){
-	return search_feature_files_for_refs().then( (recs)=> {
-		var line = vscode.window.activeTextEditor?.selection.active.line;
-		if ( line === undefined) {return;}
-		if (vscode.window.activeTextEditor?.selection.active.character === 0) {
-			line -= 1;
-		}
-		var doc = vscode.window.activeTextEditor?.document;
-		if ( doc === undefined) {return;}
-		var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
+export function find_mark_references(mark: string) {
+	var results: Record[] = [];
+	var text = testProv.collect_all_tests(mark).split('warnings summary')[0];
 
-		var text = dec;
-		if (text === undefined) {return;}
-		if(text.indexOf(')') < 0){
+	return vscode.workspace.findFiles("**/{*.feature,test_*.py}").then((files ) => {
+		files.forEach((file) => {
 			
-			text = text.replace('+', '');
-			text = text.replace('\\', '');
-			text += doc.lineAt(line + 1).text;
-			text = format_decorator(text);
-		}else{
-			text = format_decorator(text);
+			var scs: pytest.Scenario[] =  [];
+			var path = file.path.replace('/c:/', 'C:/');
+			if (path.includes('.feature')){
+				scs = pytest.scenarios_in_feature(path);
+				for(var i =0; i<scs.length; i++){ 
+					scs[i].name = 'test_' + scs[i].name;
+				}
+			} else if (text.includes(path.split('/')[path.split('/').length-1])){
+				scs = pytest.scenarios_in_python(path);
+			}
+
+			scs.forEach((scen) => {
+				if ( scen.name != null && text.includes('<Function ' + scen.name) ){
+					var result = new Record()
+					result.file = vscode.Uri.file(path);
+					result.line = scen.line
+					result.text = scen.label
+					results.push(result)
+				}
+			});
+		});
+		vscode.commands.executeCommand("workbench.view.extension.bdd_references_container");
+		return results;
+	});
+}
+
+export function find_references(){
+	var line = vscode.window.activeTextEditor?.selection.active.line;
+	if ( line === undefined) {return Promise.resolve([]);}
+	if (vscode.window.activeTextEditor?.selection.active.character === 0) {
+		line -= 1;
+	}
+	var doc = vscode.window.activeTextEditor?.document;
+	if ( doc === undefined) {return Promise.resolve([]);}
+	var dec = vscode.window.activeTextEditor?.document.lineAt(line).text;
+	var start  = vscode.window.activeTextEditor?.selection.start.character;
+	var end = vscode.window.activeTextEditor?.selection.end.character;
+	if (start == undefined || end == undefined || dec == undefined) {return Promise.resolve([]);}
+
+	var final_start=0, final_end=end;
+	for (var i=start; i >= 0; i--){
+		if (dec[i] == '@' ){
+			final_start = i
+			break;
 		}
-		dec = text;
+	}
+	for (var i=end; i < dec.length; i++){
+		if (dec[i] == ' ' || i == dec.length-1){
+			final_end = i
+			break;
+		}
+	}
+	var text = dec;
+	if (text === undefined) {return Promise.resolve([]);}
 
-		dec.replace('{', "\"").replace('}', "\"");
+	var isMark = text.indexOf('(') < 0 
+		&& text.length > 0 
+		&& text.trim()[0] == '@' 
+		// && doc.fileName.toLocaleLowerCase().endsWith('.feature')
 
-		var rec_from_dec = new Record();
-		rec_from_dec.text = dec;
+	if (isMark){ 
+		// @pytest.mark.FOO 
+		text = text.substring(final_start, final_end + 1 )
+		text = text.replace('@', '').trim();
+		if (!doc.fileName.toLocaleLowerCase().endsWith('.feature')){
+			text = text.replace('pytest.mark.', '').trim();
+		}
+	} else if(text.indexOf(')') < 0){
+		// Step Function decorator
+		// @when(Parser('{player_name} is a player'))
+		text = text.replace('+', '');
+		text = text.replace('\\', '');
+		text += doc.lineAt(line + 1).text;
+		text = format_decorator(text);
+	}else if(text.indexOf(')') > 0){
+		text = format_decorator(text);
+	}
+	dec = text;
+	dec.replace('{', "\"").replace('}', "\"");
+
+	if (isMark){ 
+		return find_mark_references(dec);
+	}
+
+	return search_feature_files_for_refs().then( (recs)=> {
 
 		var results: Record[] = [];
+		if (dec == undefined){return results;}
+
+		// Step Function decorator
+		var rec_from_dec = new Record();
+		rec_from_dec.text = dec;
+		
 		recs.forEach(rec =>{
 			if(record_matches_step(rec_from_dec, rec.text))	{
 				results.push(rec);
 			}
 		});
-		
-		// var commands = 	vscode.commands.getCommands().then(coms =>{
-		// 	var wcomms = [];
-		// 	coms.forEach( c=>{
-		// 		if (c.indexOf('editor')>=0){
-		// 			wcomms.push(c);
-		// 		}
-		// 	});	
-
 		// "workbench.actions.treeView.pytest.refresh"
 		vscode.commands.executeCommand("workbench.view.extension.bdd_references_container");
 		return results;
@@ -172,10 +233,10 @@ export function run_scenario(debug=false){
 
 export function get_function_above(): string {
 	var line_num = vscode.window.activeTextEditor?.selection.start.line;
-	if( isUndefined(line_num)){return '';}
+	if( line_num == undefined){return '';}
 	do {
 		var step = vscode.window.activeTextEditor?.document.lineAt(line_num);
-		if (isUndefined(step)){	return '';}
+		if (step == undefined){	return '';}
 		line_num -= 1;
 	} while( line_num >=0 && step?.text.indexOf('def ') < 0);
 
@@ -254,7 +315,7 @@ export function format_test_path(path: string): string{
 
 export function format_decorator(text: string): string{
 	var reg = text.match(/\([ |r]*['|"].*['|"][ ]*\)/);
-	if(isNull(reg)){ return '';}
+	if(reg == null){ return '';}
 	var body =  reg[0];
 	body = body.replace(/\([ |r]*['|"]/, '');
 	body = body.replace(/['|"][ ]*\)/, '');
@@ -274,7 +335,7 @@ export function record_matches_step(record: Record, step: string|undefined, find
 {
 	step = step?.toLowerCase();
 	var rec_text = record.text.toLowerCase();
-	if ( isUndefined(step) ||  isUndefined(rec_text)){ return false;}
+	if ( step == undefined || rec_text == undefined){ return false;}
 
 	if ( step.indexOf('and') === 0){
 		var sb = rec_text.split(' ')[0];
@@ -371,12 +432,12 @@ export function get_lines_including(document: vscode.TextDocument, are_words: Ar
 export function go_to_step_definition(step_decs: Record[]){
 	// Get step text from the active text editor
 	var line_num = vscode.window.activeTextEditor?.selection.start.line;
-	if (isUndefined(line_num)){
+	if (line_num == undefined){
 		return;
 	}
 	do {
 		var line = vscode.window.activeTextEditor?.document.lineAt(line_num);
-		if (isUndefined(line)){return;}
+		if (line == undefined){return;}
 		line_num -= 1;
 	} while( line_num >=0 && line?.text.indexOf('|') >= 0);
 	// Go to step definition

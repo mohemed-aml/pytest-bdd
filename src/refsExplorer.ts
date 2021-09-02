@@ -44,7 +44,7 @@ export class RefItemProvider implements vscode.TreeDataProvider<Reftem> {
 
 	private getRefItems(element?: Reftem): Thenable<Reftem[]> {
 		var childs: Reftem[] = [];
-		if(isUndefined(element)){
+		if(element == undefined){
 			this.results.forEach(rec => {
 				var item = new Reftem(rec.text, 2, rec, itemTypes.step);
 				this._items.push(item);
@@ -58,7 +58,8 @@ export class RefItemProvider implements vscode.TreeDataProvider<Reftem> {
 			var feature = label.split('\\').reverse()[0];
 			var item = new Reftem(label.replace(feature, ''), 0, element.record, itemTypes.relPath);
 			childs.push(item);
-			item = new Reftem("File: " + feature, 0, element.record, itemTypes.relPath);
+			label = "File: " + feature + "  Line: " + element.record.line;
+			item = new Reftem(label, 0, element.record, itemTypes.relPath);
 			childs.push(item);
 		}
 		return Promise.resolve(childs);

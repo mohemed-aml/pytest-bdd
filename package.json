@@ -226,7 +226,7 @@
 		"menus": {
 			"editor/context": [
 				{
-					"when": "resourceLangId == python",
+					"when": "resourceLangId == feature || resourceLangId == python",
 					"command": "bdd.find_references",
 					"group": "BDD"
 				},

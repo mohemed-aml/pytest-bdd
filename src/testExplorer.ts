@@ -132,15 +132,15 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	}
 
 
-	public collect_all_tests(): string{
+	public collect_all_tests(mark: string = ""): string{
     	var root = vscode.workspace.rootPath;
 		if(root !== undefined)
 		{
-			this.coollected_tests = pytest.collect_tests(root);
+			this.coollected_tests = pytest.collect_tests(root, mark);
 		}
 		return this.coollected_tests
 	}
-	public collect_all_tests_async(): Thenable<string>{
+	public collect_all_tests_async(mark: string = ""): Thenable<string>{
     	var root = vscode.workspace.rootPath;
 		if(root !== undefined)
 		{
@@ -148,7 +148,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			var paths = pytest.dirs_and_pythons_in_dir(root);
 
 			paths.forEach(path => {
-				proms.push(pytest.collect_tests_async(root +'\\' + path));
+				proms.push(pytest.collect_tests_async(root +'\\' + path, mark));
 			});
 
 			return Promise.all(proms).then(prs => {
@@ -274,7 +274,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	private get_scenarios_in_python(item: TestItem): pytest.Scenario [] {
 		item.wall.set('collect_tests', '');
 		var tests: pytest.Scenario [] = item.wall.get('python_tests');
-		if(isUndefined(tests)){
+		if(tests == undefined){
 			tests = pytest.scenarios_in_python(item.path);
 		}
 		return tests;
@@ -291,7 +291,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 	getChildrenSync(elem?: TestItem): TestItem[]{
 		var items: TestItem[] = [];
 		
-		if(isUndefined(elem) || elem.isFolder){ 
+		if(elem == undefined || elem.isFolder){ 
 			var path = isUndefined(elem)?vscode.workspace.rootPath:elem.path;
 			path = path?.replace(/\\/g, '/');
 			

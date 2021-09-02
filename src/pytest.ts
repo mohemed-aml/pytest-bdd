@@ -16,9 +16,9 @@ export function collect_test_list(path: string|undefined|null): string[] {
     return tests;
 }
 
-export function collect_test_list_async(path: string|undefined|null): Thenable<string[]> {
+export function collect_test_list_async(path: string|undefined|null, mark :string =""): Thenable<string[]> {
     if(path ===undefined || path === null){ return Promise.resolve([]);}
-    return collect_tests_async(path).then(text=>{
+    return collect_tests_async(path, mark).then(text=>{
         var regs = text.match(/<Function\s[\w|\[|\]]*>/g);
         var tests: string[] = [];
         regs?.forEach(reg => {
@@ -29,16 +29,22 @@ export function collect_test_list_async(path: string|undefined|null): Thenable<s
 
 }
 
-export function collect_tests(path: string): string {
+export function collect_tests(path: string, mark: string =""): string {
     var root = vscode.workspace.rootPath;
     var com = 'pytest --collect-only  --continue-on-collection-errors "' + path + '" --rootdir="' + root + '"';
+    if (mark.length > 0){
+        com += " -m " + '"' + mark + '"';
+    }
     console.log("collect_tests: " + path)
     return lib.exec_command_sync(com);
 }
 
-export function collect_tests_async(path: string): Thenable<string> {
+export function collect_tests_async(path: string, mark: string =""): Thenable<string> {
     var root = vscode.workspace.rootPath;
-    var com = "pytest --collect-only  --continue-on-collection-errors " + path + ' --rootdir=' + root;
+    var com = "pytest --collect-only  --continue-on-collection-errors " + path + ' --rootdir="' + root + '"';
+    if (mark.length > 0){
+        com += " -m " + '"' + mark + '"';
+    }
     console.log("collect_tests_async: " + path)
     return lib.exec_com_async(com);
 }
@@ -52,8 +58,8 @@ export function scenarios_in_feature_dir(path: string): Scenario[]{
     return scens;
 }
 
-export function scenarios_in_feature(path: string|null): Scenario[]{
-        if(isNull(path)){ return [];}
+export function scenarios_in_feature(path: string|null, specificLine: number|null = null): Scenario[]{
+        if(path == null){ return [];}
     var scens: Scenario[] = [];
     var text = lib.read_file(path);
     var tests = text.match(/(Scenario:|Scenario Outline:).*/g);
@@ -64,7 +70,15 @@ export function scenarios_in_feature(path: string|null): Scenario[]{
                         .replace(/Scenario Outline:/, '').trim();
         if (isUndefined(line)){return;}
         var scen = new Scenario(line, label, path);
-        scens.push(scen);
+        
+        if (specificLine != null){
+            if (scen.line == specificLine){
+                scens.push(scen);
+            }
+        } else{
+            scens.push(scen);
+        }
+       
     });
     return scens.sort((a,b)=> (a.label > b.label)?1:(b.label> a.label)?-1:0);
 }

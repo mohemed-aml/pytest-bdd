@@ -65,31 +65,6 @@ export class DocumentSemanticTokensProvider implements vscode.DocumentSemanticTo
 		const lines = text.split(/\r\n|\r|\n/);
 		for (let i = 0; i < lines.length; i++) {
 			const line = lines[i];
-			// line.split(' ').forEach((word, index) =>{
-			// 	word = word.trim();
-			// 	if (['Given', 'When', 'Then', 'And'].indexOf(word) >= 0
-			// 	&& line.trimLeft().startsWith(word)){
-			// 		r.push({
-			// 			line: i,
-			// 			startCharacter: line.indexOf(word),
-			// 			length: word.length,
-			// 			tokenType: 'keyword',
-			// 			tokenModifiers: this._parseTextToken(word),
-			// 		});
-			// 	}
-
-			// 	if(word.startsWith('"') && word.endsWith('"')){
-			// 		r.push({
-			// 			line: i,
-			// 			startCharacter: line.indexOf(word),
-			// 			length: word.length,
-			// 			tokenType: 'number',
-			// 			tokenModifiers: this._parseTextToken(word),
-			// 		});
-			// 	}
-
-			// });
-
 			var pos = line.indexOf('|');
 			const pos2 = line.lastIndexOf('|');
 			if (pos >=0 && pos2 > pos){
