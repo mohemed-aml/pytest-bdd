@@ -107,7 +107,6 @@ function init_refs_explorer(){
 	}));
 
 }
-
 function refresf_test_explorer(testProv: TestItemProvider, 
 							   context: vscode.ExtensionContext){
 	
@@ -121,7 +120,6 @@ function refresf_test_explorer(testProv: TestItemProvider,
 	vscode.window.setStatusBarMessage('Pytest-BDD: Refreshing Test Explorer...', prom);
 	
 }
-
 function init_test_explorer(testProv: TestItemProvider, 
 							context: vscode.ExtensionContext,
 							load_collected_tests: boolean = false ){

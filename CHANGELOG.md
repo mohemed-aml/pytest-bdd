@@ -2,6 +2,10 @@
 All notable changes to the "bdd" extension will be documented in this file.
 
 
+## Version 0.3.13
+### New Features
+	References for pytest markers	
+
 ## Version 0.3.12
 ###  Bug Fixes
 	Test explorer - fix for parsing scenarios("./features/single.feature")
