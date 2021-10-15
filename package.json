@@ -3,7 +3,7 @@
 	"displayName": "Pytest BDD",
 	"description": "BDD Helper",
 	"publisher": "vtenentes",
-	"version": "0.3.13",
+	"version": "0.3.14",
 	"icon": "resources/main.png",
 	"repository": {
 		"type": "git",

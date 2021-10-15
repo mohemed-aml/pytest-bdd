@@ -31,7 +31,7 @@ export function collect_test_list_async(path: string|undefined|null, mark :strin
 
 export function collect_tests(path: string, mark: string =""): string {
     var root = vscode.workspace.rootPath;
-    var com = 'pytest --collect-only  --continue-on-collection-errors "' + path + '" --rootdir="' + root + '"';
+    var com = 'pytest  -W ignore  --collect-only  --continue-on-collection-errors "' + path + '" --rootdir="' + root + '"';
     if (mark.length > 0){
         com += " -m " + '"' + mark + '"';
     }
@@ -41,7 +41,7 @@ export function collect_tests(path: string, mark: string =""): string {
 
 export function collect_tests_async(path: string, mark: string =""): Thenable<string> {
     var root = vscode.workspace.rootPath;
-    var com = "pytest --collect-only  --continue-on-collection-errors " + path + ' --rootdir="' + root + '"';
+    var com = "pytest -W ignore --collect-only --continue-on-collection-errors " + path + ' --rootdir="' + root + '"';
     if (mark.length > 0){
         com += " -m " + '"' + mark + '"';
     }
@@ -104,33 +104,85 @@ export function single_features_in_python(path: string|undefined): Feature[] {
     var features: Feature[] = [];
     // Check For scenarios importing features
     // scenarios("./features/")
-    const rx = /scenarios\s*\(\s*['|"].*['|"].*\)/g;
+    var rx = /scenarios\s*\(\s*['|"].*['|"].*\)/g;
     var regs = text.match(rx); 
     regs?.forEach(reg => {
         var regarr = reg.match(/["|'].*["|']./);
-        if(isNull(regarr)){return;}
+        if(regarr == null){return;}
         var rel_path = Array.from(regarr)[0];
         if(rel_path.indexOf('.feature')>=0) {
             var feature_name = rel_path.split('/')[rel_path.split('/').length-1];
-            feature_name = feature_name.replace('"', '').replace(',', '').replace(')', '');
+            feature_name = feature_name.replace('"', '').replace(',', '')
+                                       .replace(')', '').replace(/'/g, '');
             var rel_path = Array.from(regarr)[0];
             var scenarioPath = path.slice(0,path.lastIndexOf('/'));
             rel_path.match(/\.\.\//g)?.forEach( rep => {
                 scenarioPath = scenarioPath.slice(0,scenarioPath.lastIndexOf('/'));
             });
-            var pathToAppend =  rel_path.match(/\/[^\.].*\//);
-            scenarioPath += pathToAppend;
+
+            var pathMatch =  rel_path.match(/[\/]*[^\.].*\//);
+            if (pathMatch == null){return;}
+            var pathToAppend = pathMatch[0].replace(/'/g,'').replace('../','').replace('./','');
+            if (scenarioPath.endsWith('/') || pathToAppend.startsWith('/')){
+                scenarioPath += pathToAppend;
+            }
+            else{
+                scenarioPath += '/' + pathToAppend;
+            }
 
             var f = new Feature(feature_name, scenarioPath + feature_name, path);
-            features.push(f);
+            if(!feature_exist(f.path, features)){
+                features.push(f);
+            }
+        }
+    });
+
+    rx = /@scenario\s*\(\s*['|"].*['|"]\s*,\s*[?(\r\n)]*\s*['|"].*['|"].*[?(\r\n)]*.*\).*\r\n.*def\s*test\w*\(/g;
+
+    regs = text.match(rx); 
+    regs?.forEach(reg => {
+        var regarr = reg.match(/["|'].[^'"]*["|']/g);
+        if(regarr == null){return;}
+        var rel_path = Array.from(regarr)[0].replace(/'/g,'').replace(/"/g,'');
+        var feature_name = Array.from(regarr)[0].replace(/'/g,'').replace(/"/g,'');
+        if(feature_name.indexOf('/')>=0) {
+            feature_name = feature_name.split('/')[feature_name.split('/').length - 1];
+        }
+
+        if(rel_path.indexOf('.feature')>=0) {
+            var scenarioPath = path.slice(0,path.lastIndexOf('/'));
+            rel_path.match(/\.\.\//g)?.forEach( rep => {
+                scenarioPath = scenarioPath.slice(0,scenarioPath.lastIndexOf('/'));
+            });
+            var pathMatch =  rel_path.match(/[^\.].*\//);
+            if (pathMatch == null){return;}
+
+            var pathToAppend = pathMatch[0].replace(/'/g,'').replace('../','').replace('./','');
+            if (scenarioPath.endsWith('/') || pathToAppend.startsWith('/')){
+                scenarioPath += pathToAppend;
+            }
+            else{
+                scenarioPath += '/' + pathToAppend;
+            }
+
+            var f = new Feature(feature_name, scenarioPath + feature_name, path);
+            if(!feature_exist(f.path, features)){
+                features.push(f);
+            }
         }
     });
    return features.sort((a,b)=> (a.name > b.name)?1:(b.name> a.name)?-1:0);
-
-
     
 }
 
+function feature_exist(path: string, features: Feature[]){
+        for (var i=0; i<features.length; i++){
+            if (features[i].path == path){
+                return true;
+            }
+        }
+        return false;
+}
 
 export function features_in_python(path: string|undefined): Feature[] {
 
@@ -152,7 +204,7 @@ export function features_in_python(path: string|undefined): Feature[] {
 }
 
 export function feature_dirs_in_python(path: string|undefined): string[] {
-    if(isUndefined(path)){ return [];}
+    if(path == undefined){ return [];}
     var dirs: string[] = [];
     var text = lib.read_file(path);
     // Check For scenarios importing features
@@ -172,6 +224,7 @@ export function feature_dirs_in_python(path: string|undefined): string[] {
         scenarioPath += pathToAppend;
         dirs.push(scenarioPath);
     });
+    
     return dirs;
 }
 
@@ -188,7 +241,7 @@ export function duplicates_in_python(path: string|null): Duplicate[] {
     regs?.forEach(reg => {
         try{
         var featurePath = path.slice(0, path.lastIndexOf('/'));
-        var regarr = reg.match(/["|'][^, ][^,]*["|']/g);
+        var regarr = reg.match(/["|'].[^'"]*["|']/g);
         if(regarr == null || regarr == undefined 
             ||  Array.from(regarr)[0].split(',')[0] == undefined
             ||  Array.from(regarr)[1].split(',')[0] == undefined)

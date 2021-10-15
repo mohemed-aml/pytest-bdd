@@ -1,6 +1,9 @@
 # Change Log
-All notable changes to the "bdd" extension will be documented in this file.
+All notable changes to the "Pytest-BDD" extension will be documented in this file.
 
+## Version 0.3.14
+### New Features
+	Test explorer - Show tests in features even if they are declared in a test pyton file (BDD)
 
 ## Version 0.3.13
 ### New Features

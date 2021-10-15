@@ -250,7 +250,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 	private get_features_in_python(item: TestItem): pytest.Feature[] {
 		var features: pytest.Feature[] = item.wall.get('features');
-		if(isUndefined(features)){
+		if(features == undefined){
 			features = pytest.features_in_python(item.path);
 		}
 		return features;
@@ -368,7 +368,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 						not_parametrized_name = py_test.split('[')[0].trim();
 					}
 
-					if(not_parametrized_name === scen.name){
+					if(not_parametrized_name === scen.name && !isDuplicated){
 						final_scen = new pytest.Scenario(scen.line, py_test, null, py_test);
 						var type =  itemType.scenario;
 						if(final_scen.name === null){continue;}
@@ -390,10 +390,12 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					if(scen.name === null){return;}
 
 					var isDuplicated = false;
+					var dupName = '';
 					for (let i = 0; i < duplicates.length; i++) {
 						const dup = duplicates[i];
 						if(dup.scenarioName === scen.label){
 							isDuplicated = true;
+							dupName = dup.testName
 							break;
 						}
 					}
@@ -404,7 +406,9 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 					}
 
 					// if(py_test.indexOf(scen.name)>=0 && !isDuplicated){
-					if(not_parametrized_name === 'test_' + scen.name && !isDuplicated){
+					// if(not_parametrized_name === 'test_' + scen.name && !isDuplicated){
+					if(not_parametrized_name === 'test_' + scen.name ||
+						(isDuplicated && dupName == not_parametrized_name )) {
 						// final_scen = new pytest.Scenario(scen.line, py_test);
 						final_scen = new pytest.Scenario(scen.line, scen.label, scen.feature);
 						final_scen.name = py_test;
@@ -426,7 +430,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 			elem.type =  this.get_test_type(elem);
 		}
 
-		if(!isUndefined(elem)){
+		if(elem != undefined){
 			elem.childs = items;
 			this._item.set(elem?.exec_str, elem);
 		}
@@ -509,7 +513,7 @@ export class TestItemProvider implements vscode.TreeDataProvider<TestItem> {
 
 			bdd_funcs.output.append(stdout);
 			// bdd_funcs.output.append(stdout_bdd);
-			bdd_funcs.output.show();
+			// bdd_funcs.output.show();
 			
 			tree.outputs.set(item.exec_str, stdout);
 			tree.results.set(item.exec_str, itemType.scenario);
