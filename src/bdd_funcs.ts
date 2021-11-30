@@ -515,7 +515,7 @@ export function search_step_files_for_decs(): Search{
 
 	var step_decs:Array<Record> = [] = [];
 	var step_files:Array<vscode.Uri> = [] = [];
-	vscode.workspace.findFiles("**/step_defs/*.py").then((files ) => {
+	vscode.workspace.findFiles("**/step_defs/**/*.py").then((files ) => {
 		files.forEach((file) => {
 			if (step_files.indexOf(file) < 0 ){
 				step_files.push(file);
