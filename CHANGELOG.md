@@ -1,6 +1,9 @@
 # Change Log
 All notable changes to the "Pytest-BDD" extension will be documented in this file.
 
+## Version 0.3.16
+	Updated an import to resolve an issue on file systems with case sensitivity
+
 ## Version 0.3.15
 	Updated the search of step definitions to include subfolders. This allows users to jump to definitions from a feature file to any step defined in a subfolder of the step_defs folder.
 ## Version 0.3.14
