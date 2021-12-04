@@ -5,7 +5,7 @@
 import * as vscode from 'vscode';
 import { legend, DocumentSemanticTokensProvider } from './scemanticToken';
 import { TestItemProvider, actionTypes, TestItem} from './testExplorer';
-import { RefItemProvider} from './RefsExplorer';
+import { RefItemProvider} from './refsExplorer';
 import * as bdd_funcs from './bdd_funcs';
 import {create_step} from './new_step';
 import { isUndefined } from 'util';
