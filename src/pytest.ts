@@ -241,14 +241,15 @@ export function duplicates_in_python(path: string|null): Duplicate[] {
     regs?.forEach(reg => {
         try{
         var featurePath = path.slice(0, path.lastIndexOf('/'));
-        var regarr = reg.match(/["|'].[^'"]*["|']/g);
+        var regarr = reg.match(/["|'].[^,]*["|']/g);
         if(regarr == null || regarr == undefined 
             ||  Array.from(regarr)[0].split(',')[0] == undefined
             ||  Array.from(regarr)[1].split(',')[0] == undefined)
             {return;}
         var rel_path = Array.from(regarr)[0].split(',')[0].replace(/['|"]/g, '').trim();
-        var oldName = Array.from(regarr)[1].replace(/['|"]/g, '').trim();
-    
+        var oldName = Array.from(regarr)[1].trim();
+        oldName = lib.strim(oldName, '"');
+        oldName = lib.strim(oldName, '\'');
         regarr = reg.match(/def\s{1,}\w*\s*\(/g);
         if(regarr == undefined){return;}
         var newName = regarr?.toString().replace('def', '').replace('(', '').trim();

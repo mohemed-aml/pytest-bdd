@@ -85,3 +85,14 @@ export function list_remove(list: string[], keys: string[]): string[] {
     });
    return list;
 }
+
+export function strim (s: string, c: string) {
+  if (c === "]") c = "\\]";
+  if (c === "^") c = "\\^";
+  if (c === "\\") c = "\\\\";
+  if (c === "\"" || c === '"') c = "\\\"";
+  if (c === "\'" ) c = "\\\'";
+  return s.replace(new RegExp(
+    "^[" + c + "]+|[" + c + "]+$", "g"
+  ), "");
+}
