@@ -477,7 +477,7 @@ export function select_focus_line(doc: vscode.TextEditor, line: number, type=3)
 export function search_feature_files_for_refs(): Thenable<Record[]>{
 
 
-	return vscode.workspace.findFiles("**/features/*.feature").then((files ) => {
+	return vscode.workspace.findFiles("**/features/**/*.feature").then((files ) => {
 		var promises: Array<Thenable<Record[]>> = [];
 		files.forEach((file) => {
 			var prom = vscode.workspace.openTextDocument(file).then((document) => {

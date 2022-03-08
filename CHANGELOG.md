@@ -1,6 +1,10 @@
 # Change Log
 All notable changes to the "Pytest-BDD" extension will be documented in this file.
 
+## Version 0.3.18
+###  New Features
+        Add ability to find feature files in subdirectories of the `features` directory.
+
 ## Version 0.3.17
 ###  Bug Fixes
 	Allow Scenario name to include apostrophes (')
